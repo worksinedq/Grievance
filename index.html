@@ -81,13 +81,13 @@
       background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
-      padding: 20px;
+      padding: 14px 18px;
       transition: background-color 0.35s ease, color 0.35s ease;
     }
 
     .mono { font-family: "JetBrains Mono", monospace; }
 
-    .container { max-width: 1540px; margin: 0 auto; }
+    .container { width: 100%; max-width: 100%; margin: 0 auto; }
 
     /* Entrance Animations */
     @keyframes fadeSlideUp {
@@ -486,9 +486,13 @@
     /* Charts */
     .charts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
       margin-bottom: 22px;
+    }
+
+    @media (max-width: 1024px) {
+      .charts-grid { grid-template-columns: 1fr; }
     }
 
     .chart-card {
@@ -743,6 +747,147 @@
     }
     .drawer-field span { font-size: 0.86rem; font-weight: 600; color: var(--text); word-break: break-word; }
 
+    /* Multi-Select Checkbox Dropdown & Floating Popover */
+    .ms-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.84rem;
+      background: var(--surface-solid);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      text-align: left;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .ms-trigger.compact {
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      border-radius: 7px;
+      min-width: 96px;
+    }
+    .ms-trigger:hover { border-color: var(--primary-bright); }
+    .ms-trigger.has-value {
+      border-color: var(--primary-bright);
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--primary-bright);
+      font-weight: 700;
+    }
+    .ms-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .ms-popover {
+      position: fixed;
+      z-index: 2000;
+      width: 265px;
+      max-height: 340px;
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeSlideUp 0.16s ease;
+    }
+    .ms-popover.open { display: flex; }
+
+    .ms-popover-head {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface-soft);
+    }
+    .ms-search {
+      width: 100%;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-solid);
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+    .ms-search:focus { border-color: var(--primary-bright); }
+    .ms-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      gap: 6px;
+    }
+    .ms-action-link {
+      background: none;
+      border: none;
+      color: var(--primary-bright);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-family: inherit;
+    }
+    .ms-action-link:hover { text-decoration: underline; }
+    .ms-list {
+      overflow-y: auto;
+      padding: 6px;
+      max-height: 230px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ms-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      user-select: none;
+      transition: background 0.12s ease;
+    }
+    .ms-option:hover { background: rgba(37, 99, 235, 0.08); }
+    .ms-option-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .ms-option-left input[type="checkbox"] {
+      accent-color: var(--primary-bright);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ms-option-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .ms-option-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
     @media (max-width: 768px) {
       body { padding: 12px; }
       .brand-divider { display: none; }
@@ -800,6 +945,7 @@
       </div>
 
       <div class="header-actions">
+        <button class="btn" id="fullscreenBtn" title="Toggle Full Screen">⛶ Full Screen</button>
         <button class="btn" id="themeToggleBtn" title="Switch Light / Dark Mode">🌙 Dark Mode</button>
         <label style="font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-secondary);">
           <input type="checkbox" id="autoRefreshToggle" checked />
@@ -826,24 +972,24 @@
 
       <div class="filter-bar">
         <div class="filter-group">
-          <label for="projectFilter">1. Project (Col C)</label>
-          <select id="projectFilter"><option value="">All Projects</option></select>
+          <label>1. Project (Col C)</label>
+          <button type="button" class="ms-trigger" id="projectFilterBtn"><span class="ms-trigger-text">All Projects</span><span>▾</span></button>
         </div>
         <div class="filter-group">
-          <label for="vendorFilter">2. Vendor (Col AH — OEM / Others)</label>
-          <select id="vendorFilter"><option value="">All Vendors</option></select>
+          <label>2. Vendor (Col AH — OEM / Others)</label>
+          <button type="button" class="ms-trigger" id="vendorFilterBtn"><span class="ms-trigger-text">All Vendors</span><span>▾</span></button>
         </div>
         <div class="filter-group">
-          <label for="hwFilter">3. Hardware (Col V)</label>
-          <select id="hwFilter"><option value="">All Hardware</option></select>
+          <label>3. Hardware (Col V)</label>
+          <button type="button" class="ms-trigger" id="hwFilterBtn"><span class="ms-trigger-text">All Hardware</span><span>▾</span></button>
         </div>
         <div class="filter-group">
-          <label for="districtFilter">4. District (Col K)</label>
-          <select id="districtFilter"><option value="">All Districts</option></select>
+          <label>4. District (Col K)</label>
+          <button type="button" class="ms-trigger" id="districtFilterBtn"><span class="ms-trigger-text">All Districts</span><span>▾</span></button>
         </div>
         <div class="filter-group">
-          <label for="finalRemarkFilter">5. Final Remark (Col AF)</label>
-          <select id="finalRemarkFilter"><option value="">All Final Remarks</option></select>
+          <label>5. Final Remark (Col AF)</label>
+          <button type="button" class="ms-trigger" id="finalRemarkFilterBtn"><span class="ms-trigger-text">All Final Remarks</span><span>▾</span></button>
         </div>
         <div class="filter-group">
           <label for="caseStateFilter">Case State (AF)</label>
@@ -1032,6 +1178,19 @@
     <div class="drawer-body" id="drawerBody"></div>
   </aside>
 
+  <!-- Shared Floating Multi-Select Checkbox Popover -->
+  <div class="ms-popover" id="msPopover" role="dialog" aria-hidden="true">
+    <div class="ms-popover-head">
+      <input type="text" class="ms-search" id="msSearchInput" placeholder="Search options..." />
+      <div class="ms-actions">
+        <button type="button" class="ms-action-link" id="msSelectAllBtn">Select All</button>
+        <span id="msSelectedSummary" style="color: var(--muted); font-weight: 600;">0 selected</span>
+        <button type="button" class="ms-action-link" id="msClearBtn">Clear</button>
+      </div>
+    </div>
+    <div class="ms-list" id="msOptionsList"></div>
+  </div>
+
   <script>
     const SHEET_ID = "1bbUhuMdlloMUqricasZELagDDmdQ9t2_XDYfYOBgIRM";
     const GID = "6309739";
@@ -1097,7 +1256,23 @@
     let headers = [];
     let rawRecords = [];
     let filteredRecords = [];
+    let topSelections = {
+      project: new Set(),
+      vendor: new Set(),
+      hw: new Set(),
+      district: new Set(),
+      finalRemark: new Set()
+    };
+    let topOptionsMeta = {
+      project: { btnId: "projectFilterBtn", label: "All Projects", chipLabel: "Project", counts: {} },
+      vendor: { btnId: "vendorFilterBtn", label: "All Vendors", chipLabel: "Vendor", counts: {} },
+      hw: { btnId: "hwFilterBtn", label: "All Hardware", chipLabel: "Hardware", counts: {} },
+      district: { btnId: "districtFilterBtn", label: "All Districts", chipLabel: "District", counts: {} },
+      finalRemark: { btnId: "finalRemarkFilterBtn", label: "All Final Remarks", chipLabel: "Final Remark", counts: {} }
+    };
     let tableFilters = {};
+    let tableSelectCounts = {};
+    let activeMsState = null;
     let sortState = { key: null, asc: true };
     let currentPage = 1;
     const PAGE_SIZE = 25;
@@ -1130,9 +1305,44 @@
       document.getElementById("clearTableFiltersBtn").addEventListener("click", clearTableFilters);
       document.getElementById("autoRefreshToggle").addEventListener("change", setupAutoRefresh);
       document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+      document.getElementById("fullscreenBtn").addEventListener("click", toggleFullscreen);
 
       document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
       document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+      // Top multi-select filter buttons
+      Object.entries(topOptionsMeta).forEach(([field, meta]) => {
+        const btn = document.getElementById(meta.btnId);
+        if (btn) {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openMultiSelect(btn, field, meta.counts, topSelections[field], meta.label);
+          });
+        }
+      });
+
+      // Popover controls & global close
+      const popover = document.getElementById("msPopover");
+      popover.addEventListener("click", (e) => e.stopPropagation());
+      document.getElementById("msSearchInput").addEventListener("input", renderMultiSelectOptions);
+      document.getElementById("msSelectAllBtn").addEventListener("click", () => {
+        if (!activeMsState) return;
+        const q = document.getElementById("msSearchInput").value.toLowerCase().trim();
+        Object.keys(activeMsState.counts).forEach(opt => {
+          if (!q || opt.toLowerCase().includes(q)) activeMsState.selectedSet.add(opt);
+        });
+        renderMultiSelectOptions();
+        applyFilters();
+      });
+      document.getElementById("msClearBtn").addEventListener("click", () => {
+        if (!activeMsState) return;
+        activeMsState.selectedSet.clear();
+        renderMultiSelectOptions();
+        applyFilters();
+      });
+      document.addEventListener("click", () => closeMultiSelect());
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMultiSelect(); });
+      window.addEventListener("resize", () => closeMultiSelect());
 
       document.getElementById("btnAllVendors").addEventListener("click", () => {
         oemOnlyMode = false;
@@ -1165,7 +1375,7 @@
         });
       });
 
-      ["searchInput", "projectFilter", "vendorFilter", "hwFilter", "districtFilter", "finalRemarkFilter", "caseStateFilter", "dateFrom", "dateTo"]
+      ["searchInput", "caseStateFilter", "dateFrom", "dateTo"]
         .forEach(id => document.getElementById(id).addEventListener("input", applyFilters));
 
       document.getElementById("prevPageBtn").addEventListener("click", () => {
@@ -1175,6 +1385,19 @@
         const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
         if (currentPage < totalPages) { currentPage++; renderRecords(); }
       });
+    }
+
+    function toggleFullscreen() {
+      const btn = document.getElementById("fullscreenBtn");
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().then(() => { btn.textContent = "✕ Exit Full Screen"; }).catch(() => {});
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().then(() => { btn.textContent = "⛶ Full Screen"; }).catch(() => {});
+        }
+      }
     }
 
     function toggleTheme() {
@@ -1443,13 +1666,19 @@
       const counts = {};
       rawRecords.forEach(r => { counts[r.project] = (counts[r.project] || 0) + 1; });
 
-      const currentProj = document.getElementById("projectFilter").value;
+      const selSet = topSelections.project;
       const makePill = (val, label, count) => {
         const btn = document.createElement("button");
-        btn.className = "pill-btn" + (currentProj === val ? " active" : "");
+        const isActive = val === "" ? selSet.size === 0 : selSet.has(val);
+        btn.className = "pill-btn" + (isActive ? " active" : "");
         btn.innerHTML = `<span>${label}</span><span class="pill-count">${count}</span>`;
         btn.addEventListener("click", () => {
-          document.getElementById("projectFilter").value = val;
+          if (val === "") {
+            selSet.clear();
+          } else {
+            if (selSet.has(val)) selSet.delete(val);
+            else selSet.add(val);
+          }
           applyFilters();
         });
         container.appendChild(btn);
@@ -1462,20 +1691,82 @@
     }
 
     function populateFilterDropdowns() {
-      // Cascading dropdowns are dynamically populated inside applyFilters()
+      // Cascading multi-select options are dynamically computed inside applyFilters()
     }
 
-    function fillSelect(selectId, field, defaultLabel, sourceRecords = rawRecords) {
-      const select = document.getElementById(selectId);
-      if (!select) return "";
-      const currentVal = select.value;
-      select.innerHTML = `<option value="">${defaultLabel}</option>`;
-
+    function computeOptionCounts(field, sourceRecords) {
       const counts = {};
       sourceRecords.forEach(r => {
         const val = r[field];
         if (val) counts[val] = (counts[val] || 0) + 1;
       });
+      return counts;
+    }
+
+    function pruneAndUpdateMultiSelect(btnId, field, selectedSet, defaultLabel, sourceRecords) {
+      const counts = computeOptionCounts(field, sourceRecords);
+      for (const val of [...selectedSet]) {
+        if (!counts[val]) selectedSet.delete(val);
+      }
+      const btn = document.getElementById(btnId);
+      if (btn) updateMultiSelectTrigger(btn, selectedSet, defaultLabel);
+      return counts;
+    }
+
+    function updateMultiSelectTrigger(btn, selectedSet, defaultLabel) {
+      const textEl = btn.querySelector(".ms-trigger-text");
+      if (!selectedSet || selectedSet.size === 0) {
+        textEl.textContent = defaultLabel;
+        btn.classList.remove("has-value");
+      } else if (selectedSet.size === 1) {
+        textEl.textContent = [...selectedSet][0];
+        btn.classList.add("has-value");
+      } else {
+        const arr = [...selectedSet];
+        textEl.textContent = `${arr[0]} +${arr.length - 1} (${arr.length})`;
+        btn.classList.add("has-value");
+      }
+    }
+
+    function openMultiSelect(btnEl, field, counts, selectedSet, defaultLabel) {
+      const popover = document.getElementById("msPopover");
+      if (activeMsState && activeMsState.btnEl === btnEl && popover.classList.contains("open")) {
+        closeMultiSelect();
+        return;
+      }
+
+      activeMsState = { btnEl, field, counts, selectedSet, defaultLabel };
+      document.getElementById("msSearchInput").value = "";
+      renderMultiSelectOptions();
+
+      const rect = btnEl.getBoundingClientRect();
+      const popWidth = 265;
+      const left = Math.min(rect.left, window.innerWidth - popWidth - 12);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      popover.classList.add("open");
+      popover.setAttribute("aria-hidden", "false");
+      popover.style.left = `${Math.max(8, left)}px`;
+      if (spaceBelow < 320 && rect.top > 320) {
+        popover.style.top = `${rect.top - popover.offsetHeight - 6}px`;
+      } else {
+        popover.style.top = `${rect.bottom + 6}px`;
+      }
+      document.getElementById("msSearchInput").focus();
+    }
+
+    function closeMultiSelect() {
+      const popover = document.getElementById("msPopover");
+      popover.classList.remove("open");
+      popover.setAttribute("aria-hidden", "true");
+      activeMsState = null;
+    }
+
+    function renderMultiSelectOptions() {
+      if (!activeMsState) return;
+      const { field, counts, selectedSet } = activeMsState;
+      const q = document.getElementById("msSearchInput").value.toLowerCase().trim();
+      const list = document.getElementById("msOptionsList");
+      list.innerHTML = "";
 
       const values = Object.keys(counts).sort((a, b) => {
         if (field === "vendor") {
@@ -1483,22 +1774,34 @@
           if (b === "Others") return -1;
         }
         return a.localeCompare(b);
-      });
+      }).filter(v => !q || v.toLowerCase().includes(q));
+
+      document.getElementById("msSelectedSummary").textContent = `${selectedSet.size} selected`;
+
+      if (values.length === 0) {
+        list.innerHTML = `<div style="padding:12px;text-align:center;color:var(--muted);font-size:0.8rem;">No matching options</div>`;
+        return;
+      }
 
       values.forEach(v => {
-        const opt = document.createElement("option");
-        opt.value = v;
-        opt.textContent = `${v} (${counts[v]})`;
-        select.appendChild(opt);
+        const label = document.createElement("label");
+        label.className = "ms-option";
+        const checked = selectedSet.has(v) ? "checked" : "";
+        label.innerHTML = `
+          <span class="ms-option-left">
+            <input type="checkbox" ${checked} />
+            <span class="ms-option-label" title="${escapeHtml(v)}">${escapeHtml(v)}</span>
+          </span>
+          <span class="ms-option-count">${counts[v]}</span>
+        `;
+        label.querySelector("input").addEventListener("change", (e) => {
+          if (e.target.checked) selectedSet.add(v);
+          else selectedSet.delete(v);
+          document.getElementById("msSelectedSummary").textContent = `${selectedSet.size} selected`;
+          applyFilters();
+        });
+        list.appendChild(label);
       });
-
-      if (values.includes(currentVal)) {
-        select.value = currentVal;
-        return currentVal;
-      } else {
-        select.value = "";
-        return "";
-      }
     }
 
     function buildTableHeader() {
@@ -1520,15 +1823,19 @@
         th.appendChild(titleDiv);
 
         if (col.filterType === "select") {
-          const sel = document.createElement("select");
-          sel.className = "col-filter-select";
-          sel.id = `tblFilter_${col.key}`;
-          sel.innerHTML = `<option value="">All</option>`;
-          sel.addEventListener("change", (e) => {
-            tableFilters[col.key] = e.target.value;
-            applyFilters();
+          if (!tableFilters[col.key] || !(tableFilters[col.key] instanceof Set)) {
+            tableFilters[col.key] = new Set();
+          }
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ms-trigger compact";
+          btn.id = `tblFilter_${col.key}`;
+          btn.innerHTML = `<span class="ms-trigger-text">All</span><span>▾</span>`;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openMultiSelect(btn, col.key, tableSelectCounts[col.key] || {}, tableFilters[col.key], "All");
           });
-          th.appendChild(sel);
+          th.appendChild(btn);
         } else {
           const inp = document.createElement("input");
           inp.type = "text";
@@ -1549,8 +1856,16 @@
 
     function populateTableSelectFilters(sourceRecords = rawRecords) {
       TABLE_DISPLAY_COLS.filter(c => c.filterType === "select").forEach(col => {
-        const nextVal = fillSelect(`tblFilter_${col.key}`, col.key, "All", sourceRecords);
-        tableFilters[col.key] = nextVal;
+        if (!tableFilters[col.key] || !(tableFilters[col.key] instanceof Set)) {
+          tableFilters[col.key] = new Set();
+        }
+        tableSelectCounts[col.key] = pruneAndUpdateMultiSelect(
+          `tblFilter_${col.key}`,
+          col.key,
+          tableFilters[col.key],
+          "All",
+          sourceRecords
+        );
       });
     }
 
@@ -1562,44 +1877,73 @@
     }
 
     function clearTableFilters() {
-      tableFilters = {};
       TABLE_DISPLAY_COLS.forEach(col => {
-        const el = document.getElementById(`tblFilter_${col.key}`);
-        if (el) el.value = "";
+        if (col.filterType === "select") {
+          tableFilters[col.key] = new Set();
+          const btn = document.getElementById(`tblFilter_${col.key}`);
+          if (btn) updateMultiSelectTrigger(btn, tableFilters[col.key], "All");
+        } else {
+          tableFilters[col.key] = "";
+          const el = document.getElementById(`tblFilter_${col.key}`);
+          if (el) el.value = "";
+        }
       });
+      if (activeMsState) renderMultiSelectOptions();
       applyFilters();
     }
 
     function syncFilterUI() {
-      const proj = document.getElementById("projectFilter").value;
       const caseState = document.getElementById("caseStateFilter").value;
-
-      // Sync quick project pills
       buildProjectPills();
 
-      // Sync quick Open/Closed segmented tabs in Records Explorer
       document.querySelectorAll("#quickStatusTabs .seg-btn").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-state") === caseState);
       });
-
-      // Highlight inputs with active values + render active chips
-      const topControls = [
-        { id: "searchInput", label: "Search" },
-        { id: "projectFilter", label: "Project" },
-        { id: "vendorFilter", label: "Vendor" },
-        { id: "hwFilter", label: "Hardware" },
-        { id: "districtFilter", label: "District" },
-        { id: "finalRemarkFilter", label: "Final Remark" },
-        { id: "caseStateFilter", label: "State" },
-        { id: "dateFrom", label: "From" },
-        { id: "dateTo", label: "To" }
-      ];
 
       const chipsBar = document.getElementById("activeChipsBar");
       chipsBar.innerHTML = "";
       let chipCount = 0;
 
-      topControls.forEach(c => {
+      // Multi-select chips (Top bar)
+      Object.entries(topOptionsMeta).forEach(([field, meta]) => {
+        const selSet = topSelections[field];
+        if (selSet.size > 0) {
+          chipCount++;
+          const chip = document.createElement("span");
+          chip.className = "active-chip";
+          const txt = [...selSet].join(", ");
+          chip.innerHTML = `<span>${meta.chipLabel}: ${escapeHtml(txt)}</span><button title="Clear">×</button>`;
+          chip.querySelector("button").addEventListener("click", () => {
+            selSet.clear();
+            applyFilters();
+          });
+          chipsBar.appendChild(chip);
+        }
+      });
+
+      // Multi-select chips (Table header columns)
+      TABLE_DISPLAY_COLS.filter(c => c.filterType === "select").forEach(col => {
+        const selSet = tableFilters[col.key];
+        if (selSet && selSet.size > 0) {
+          chipCount++;
+          const chip = document.createElement("span");
+          chip.className = "active-chip";
+          chip.innerHTML = `<span>Table ${col.label}: ${escapeHtml([...selSet].join(", "))}</span><button title="Clear">×</button>`;
+          chip.querySelector("button").addEventListener("click", () => {
+            selSet.clear();
+            applyFilters();
+          });
+          chipsBar.appendChild(chip);
+        }
+      });
+
+      // Scalar controls
+      [
+        { id: "searchInput", label: "Search" },
+        { id: "caseStateFilter", label: "State" },
+        { id: "dateFrom", label: "From" },
+        { id: "dateTo", label: "To" }
+      ].forEach(c => {
         const el = document.getElementById(c.id);
         const val = el.value.trim();
         el.classList.toggle("has-value", Boolean(val));
@@ -1631,7 +1975,6 @@
       const fromD = dateFrom ? new Date(dateFrom + "T00:00:00") : null;
       const toD = dateTo ? new Date(dateTo + "T23:59:59") : null;
 
-      // Base pool applying non-cascading filters (date, state, search, table inline text filters)
       const basePool = rawRecords.filter(r => {
         if (caseState && r.caseState !== caseState) return false;
         if ((fromD || toD) && r.dateObj) {
@@ -1642,23 +1985,23 @@
         return true;
       });
 
-      // Cascading dependency chain: Project -> Vendor -> Hardware -> District -> Final Remark
-      const proj = fillSelect("projectFilter", "project", "All Projects", basePool);
-      const poolProject = proj ? basePool.filter(r => r.project === proj) : basePool;
+      // Cascading multi-select dependency chain: Project -> Vendor -> Hardware -> District -> Final Remark
+      topOptionsMeta.project.counts = pruneAndUpdateMultiSelect("projectFilterBtn", "project", topSelections.project, "All Projects", basePool);
+      const poolProject = topSelections.project.size > 0 ? basePool.filter(r => topSelections.project.has(r.project)) : basePool;
 
-      const vend = fillSelect("vendorFilter", "vendor", "All Vendors", poolProject);
-      const poolVendor = vend ? poolProject.filter(r => r.vendor === vend) : poolProject;
+      topOptionsMeta.vendor.counts = pruneAndUpdateMultiSelect("vendorFilterBtn", "vendor", topSelections.vendor, "All Vendors", poolProject);
+      const poolVendor = topSelections.vendor.size > 0 ? poolProject.filter(r => topSelections.vendor.has(r.vendor)) : poolProject;
 
-      const hw = fillSelect("hwFilter", "hw", "All Hardware", poolVendor);
-      const poolHw = hw ? poolVendor.filter(r => r.hw === hw) : poolVendor;
+      topOptionsMeta.hw.counts = pruneAndUpdateMultiSelect("hwFilterBtn", "hw", topSelections.hw, "All Hardware", poolVendor);
+      const poolHw = topSelections.hw.size > 0 ? poolVendor.filter(r => topSelections.hw.has(r.hw)) : poolVendor;
 
-      const dist = fillSelect("districtFilter", "district", "All Districts", poolHw);
-      const poolDistrict = dist ? poolHw.filter(r => r.district === dist) : poolHw;
+      topOptionsMeta.district.counts = pruneAndUpdateMultiSelect("districtFilterBtn", "district", topSelections.district, "All Districts", poolHw);
+      const poolDistrict = topSelections.district.size > 0 ? poolHw.filter(r => topSelections.district.has(r.district)) : poolHw;
 
-      const remark = fillSelect("finalRemarkFilter", "finalRemark", "All Final Remarks", poolDistrict);
-      const poolTopFiltered = remark ? poolDistrict.filter(r => r.finalRemark === remark) : poolDistrict;
+      topOptionsMeta.finalRemark.counts = pruneAndUpdateMultiSelect("finalRemarkFilterBtn", "finalRemark", topSelections.finalRemark, "All Final Remarks", poolDistrict);
+      const poolTopFiltered = topSelections.finalRemark.size > 0 ? poolDistrict.filter(r => topSelections.finalRemark.has(r.finalRemark)) : poolDistrict;
 
-      // Sync table column dropdowns to the active cascading pool
+      // Sync table column multi-select dropdowns to the active cascading pool
       populateTableSelectFilters(poolTopFiltered);
 
       filteredRecords = poolTopFiltered.filter(r => {
@@ -1667,7 +2010,7 @@
           if (!fVal) continue;
           const cellVal = String(r[col.key] || "");
           if (col.filterType === "select") {
-            if (cellVal !== fVal) return false;
+            if (fVal.size > 0 && !fVal.has(cellVal)) return false;
           } else {
             if (!cellVal.toLowerCase().includes(fVal)) return false;
           }
@@ -1691,7 +2034,8 @@
     }
 
     function resetFilters() {
-      ["searchInput", "projectFilter", "vendorFilter", "hwFilter", "districtFilter", "finalRemarkFilter", "caseStateFilter", "dateFrom", "dateTo"]
+      Object.values(topSelections).forEach(s => s.clear());
+      ["searchInput", "caseStateFilter", "dateFrom", "dateTo"]
         .forEach(id => { document.getElementById(id).value = ""; });
       clearTableFilters();
     }
@@ -1799,8 +2143,8 @@
           onClick: (_, elements) => {
             if (elements.length > 0) {
               const label = vendorLabels[elements[0].index];
-              const sel = document.getElementById("vendorFilter");
-              sel.value = sel.value === label ? "" : label;
+              if (topSelections.vendor.has(label)) topSelections.vendor.delete(label);
+              else topSelections.vendor.add(label);
               applyFilters();
             }
           }
@@ -1912,8 +2256,8 @@
           onClick: (_, elements) => {
             if (elements.length > 0) {
               const label = distLabels[elements[0].index];
-              const sel = document.getElementById("districtFilter");
-              sel.value = sel.value === label ? "" : label;
+              if (topSelections.district.has(label)) topSelections.district.delete(label);
+              else topSelections.district.add(label);
               applyFilters();
             }
           }
@@ -1949,8 +2293,8 @@
           onClick: (_, elements) => {
             if (elements.length > 0) {
               const label = remarkLabels[elements[0].index];
-              const sel = document.getElementById("finalRemarkFilter");
-              sel.value = sel.value === label ? "" : label;
+              if (topSelections.finalRemark.has(label)) topSelections.finalRemark.delete(label);
+              else topSelections.finalRemark.add(label);
               applyFilters();
             }
           }

@@ -71,6 +71,13 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
     body {
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
@@ -81,11 +88,151 @@
       background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
-      padding: 14px 18px;
       transition: background-color 0.35s ease, color 0.35s ease;
     }
 
     .mono { font-family: "JetBrains Mono", monospace; }
+
+    /* App Shell: Sticky Top Navbar + Fixed Left Sidebar + Scrollable Main Content */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .top-sticky-shell {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface-solid);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+      padding: 10px 18px 8px;
+      flex-shrink: 0;
+    }
+
+    .workspace-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .app-sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      height: 100%;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      z-index: 40;
+      transition: width 0.25s ease, padding 0.25s ease, transform 0.25s ease;
+    }
+
+    .app-sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      border-right: none;
+      overflow: hidden;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      padding: 0 8px 6px;
+    }
+
+    .sidebar-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sidebar-nav-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .sidebar-nav-btn.active {
+      background: linear-gradient(135deg, #0d62a4, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(13, 98, 164, 0.24);
+    }
+
+    .sidebar-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.71rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .sidebar-nav-btn.active .sidebar-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .sidebar-summary-box {
+      margin-top: auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .sidebar-stat-row strong {
+      font-family: "JetBrains Mono", monospace;
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+
+    .main-scroll-area {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      padding: 16px 20px 32px;
+    }
 
     .container { width: 100%; max-width: 100%; margin: 0 auto; }
 
@@ -116,14 +263,12 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 18px;
-      margin-bottom: 18px;
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 20px 26px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      gap: 14px;
+      margin-bottom: 8px;
+      background: var(--surface-solid);
+      padding: 12px 20px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       border: 1px solid var(--border);
     }
 
@@ -496,15 +641,138 @@
     }
 
     .chart-card {
+      position: relative;
       background: var(--surface);
-      backdrop-filter: blur(12px);
       padding: 20px 22px;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .chart-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+    .chart-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .chart-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 2500;
+    }
+    .chart-modal-overlay.open {
+      display: flex;
+    }
+    .chart-modal-slot {
+      width: min(1280px, 94vw);
+      height: min(760px, 86vh);
+      display: flex;
+    }
+    .chart-modal-slot .chart-card {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-solid);
+      transform: none !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      margin: 0 !important;
+    }
+    .chart-modal-slot .chart-card .chart-container {
+      flex: 1;
+      height: auto !important;
+      min-height: 0;
+    }
+
+    /* 3-Page Navigation Bar */
+    .page-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 0;
+      padding: 6px 10px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .page-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .page-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .page-tab-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+    .page-tab-btn.active {
+      background: linear-gradient(135deg, #0d62a4, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(13, 98, 164, 0.25);
+    }
+    .page-tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      background: rgba(15, 23, 42, 0.08);
+      font-family: "JetBrains Mono", monospace;
+    }
+    .page-tab-btn.active .page-tab-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .page-panel { display: none; }
+    .page-panel.active { display: block; animation: fadeSlideUp 0.28s ease; }
+
+    .matrix-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .chart-zoom-btn {
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+    .chart-zoom-btn:hover {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: var(--primary-bright);
+      color: var(--primary-bright);
+    }
 
     .chart-header {
       display: flex;
@@ -517,7 +785,7 @@
     .chart-title-wrap { display: flex; flex-direction: column; gap: 2px; }
     .chart-header h3 { font-size: 1rem; font-weight: 700; color: var(--text); }
     .chart-hint { font-size: 0.74rem; color: var(--muted); }
-    .chart-controls { display: flex; gap: 6px; align-items: center; }
+    .chart-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .chart-container { position: relative; height: 320px; width: 100%; }
 
     /* Advanced Complaints Records Explorer */
@@ -888,8 +1156,152 @@
       flex-shrink: 0;
     }
 
+    /* Project x Vendor x Final Remark Matrix */
+    .matrix-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 22px;
+      transition: box-shadow 0.25s ease;
+    }
+    .matrix-card:hover { box-shadow: var(--shadow-hover); }
+
+    .matrix-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    .matrix-table thead th {
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .matrix-table thead th:first-child,
+    .matrix-table thead th:nth-child(2) { text-align: left; }
+    .matrix-table thead th.col-open-head {
+      background: rgba(244, 63, 94, 0.1);
+      color: #e11d48;
+    }
+    [data-theme="dark"] .matrix-table thead th.col-open-head { color: #fb7185; }
+
+    .matrix-table tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      max-width: none;
+    }
+    .matrix-table tbody td:first-child,
+    .matrix-table tbody td:nth-child(2) {
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .matrix-proj-header-row {
+      background: rgba(13, 98, 164, 0.06);
+      cursor: pointer;
+    }
+    .matrix-proj-header-row:hover { background: rgba(13, 98, 164, 0.11); }
+    .matrix-proj-toggle {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-weight: 800; color: var(--primary); font-size: 0.84rem;
+      background: none; border: none; cursor: pointer; font-family: inherit;
+    }
+    .matrix-proj-chevron {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 6px;
+      background: rgba(13, 98, 164, 0.12); color: var(--primary);
+      font-size: 0.72rem; transition: transform 0.2s ease;
+    }
+    .matrix-proj-chevron.collapsed { transform: rotate(-90deg); }
+
+    .matrix-vendor-row td:first-child { color: transparent; user-select: none; }
+    .matrix-vendor-row td:nth-child(2) { font-weight: 600; color: var(--text); padding-left: 16px; }
+    .matrix-vendor-row:hover { background: rgba(37, 99, 235, 0.04); }
+
+    .matrix-cell-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 30px; padding: 2px 8px; border-radius: 7px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-secondary); font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .matrix-cell-btn:hover {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(37, 99, 235, 0.3);
+      color: var(--primary-bright);
+      transform: scale(1.06);
+    }
+    .matrix-cell-btn.resolved-cell { color: #059669; background: rgba(16, 185, 129, 0.1); }
+    [data-theme="dark"] .matrix-cell-btn.resolved-cell { color: #34d399; }
+
+    .matrix-zero { color: var(--muted); opacity: 0.38; }
+
+    .matrix-open-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 32px; padding: 2px 9px; border-radius: 999px;
+      font-weight: 700; font-size: 0.78rem;
+      background: rgba(244, 63, 94, 0.13); color: #e11d48;
+    }
+    [data-theme="dark"] .matrix-open-badge { color: #fb7185; }
+    .matrix-open-badge.zero-open {
+      background: rgba(16, 185, 129, 0.12); color: #059669;
+    }
+
+    .matrix-subtotal-row {
+      background: var(--surface-soft);
+      font-weight: 800;
+    }
+    .matrix-subtotal-row td { border-top: 1px solid var(--border); border-bottom: 2px solid var(--border); }
+    .matrix-subtotal-row td.col-open-cell { background: rgba(245, 158, 11, 0.15); }
+
+    .matrix-grand-row {
+      background: linear-gradient(90deg, rgba(13, 98, 164, 0.1), rgba(123, 193, 66, 0.1));
+      font-weight: 800;
+    }
+    .matrix-grand-row td { border-top: 2px solid var(--primary); color: var(--text); font-size: 0.84rem; }
+
+    .matrix-mini-bar {
+      display: inline-flex; align-items: center; gap: 6px; min-width: 90px;
+    }
+    .matrix-mini-track {
+      flex: 1; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden;
+    }
+    .matrix-mini-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #0d62a4, #7bc142);
+    }
+
+    @media (max-width: 960px) {
+      .app-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 1200;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.25);
+        transform: translateX(-100%);
+      }
+      .app-sidebar.mobile-open {
+        transform: translateX(0);
+      }
+      .app-sidebar.collapsed {
+        width: 248px;
+        padding: 16px 14px;
+      }
+    }
+
     @media (max-width: 768px) {
-      body { padding: 12px; }
+      .main-scroll-area { padding: 12px; }
       .brand-divider { display: none; }
       .charts-grid { grid-template-columns: 1fr; }
       .drawer-body { grid-template-columns: 1fr; }
@@ -897,69 +1309,130 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Hero Header -->
-    <header class="header reveal">
-      <div class="brand-block">
-        <div class="edique-logo-wrap" title="EdiQue — UP Project Prerna Portal">
-          <svg class="edique-svg" viewBox="0 0 245 62" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EdiQue Logo">
-            <defs>
-              <linearGradient id="ediqueOrange" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#f26522" />
-                <stop offset="100%" stop-color="#fbb03b" />
-              </linearGradient>
-            </defs>
-            <path class="edique-swoosh" d="M 10 26 C 14 11, 31 3, 47 9 C 34 8, 21 15, 14 27 Z" fill="url(#ediqueOrange)" />
-            <g class="edique-globe-top" fill="none" stroke="#0d62a4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M 19 31 A 20 20 0 0 1 59 31" stroke-width="4.2" />
-              <path d="M 27 31 C 27 19, 34 12, 39 12 C 44 12, 51 19, 51 31" stroke-width="3.6" />
-              <line x1="39" y1="12" x2="39" y2="31" stroke-width="3.4" />
-              <line x1="19" y1="31" x2="59" y2="31" stroke-width="4" />
-              <circle class="edique-node-pulse" cx="14" cy="31" r="4.8" stroke="#f26522" stroke-width="1.8" />
-              <circle cx="14" cy="31" r="4.8" fill="#ffffff" stroke="#0d62a4" stroke-width="3.6" />
-            </g>
-            <g class="edique-globe-bottom" fill="none" stroke="#7bc142" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M 20 36 A 20 20 0 0 0 58 36" stroke-width="4.2" />
-              <path d="M 27 36 C 27 48, 34 54, 39 54 C 44 54, 51 48, 51 36" stroke-width="3.6" />
-              <line x1="39" y1="36" x2="39" y2="54" stroke-width="3.4" />
-            </g>
-            <text x="72" y="42" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="33" font-weight="700" letter-spacing="0.2" fill="#0d62a4">EdiQue</text>
-            <text x="195" y="24" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="10" font-weight="700" fill="#0d62a4">TM</text>
-          </svg>
-        </div>
+  <div class="app-shell">
+    <!-- Frozen Sticky Top Header & Navigation Bar -->
+    <div class="top-sticky-shell" id="topStickyShell">
+      <!-- Hero Header -->
+      <header class="header">
+        <div class="brand-block">
+          <div class="edique-logo-wrap" title="EdiQue — UP Project Prerna Portal">
+            <svg class="edique-svg" viewBox="0 0 245 62" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EdiQue Logo">
+              <defs>
+                <linearGradient id="ediqueOrange" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f26522" />
+                  <stop offset="100%" stop-color="#fbb03b" />
+                </linearGradient>
+              </defs>
+              <path class="edique-swoosh" d="M 10 26 C 14 11, 31 3, 47 9 C 34 8, 21 15, 14 27 Z" fill="url(#ediqueOrange)" />
+              <g class="edique-globe-top" fill="none" stroke="#0d62a4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 19 31 A 20 20 0 0 1 59 31" stroke-width="4.2" />
+                <path d="M 27 31 C 27 19, 34 12, 39 12 C 44 12, 51 19, 51 31" stroke-width="3.6" />
+                <line x1="39" y1="12" x2="39" y2="31" stroke-width="3.4" />
+                <line x1="19" y1="31" x2="59" y2="31" stroke-width="4" />
+                <circle class="edique-node-pulse" cx="14" cy="31" r="4.8" stroke="#f26522" stroke-width="1.8" />
+                <circle cx="14" cy="31" r="4.8" fill="#ffffff" stroke="#0d62a4" stroke-width="3.6" />
+              </g>
+              <g class="edique-globe-bottom" fill="none" stroke="#7bc142" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 20 36 A 20 20 0 0 0 58 36" stroke-width="4.2" />
+                <path d="M 27 36 C 27 48, 34 54, 39 54 C 44 54, 51 48, 51 36" stroke-width="3.6" />
+                <line x1="39" y1="36" x2="39" y2="54" stroke-width="3.4" />
+              </g>
+              <text x="72" y="42" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="33" font-weight="700" letter-spacing="0.2" fill="#0d62a4">EdiQue</text>
+              <text x="195" y="24" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="10" font-weight="700" fill="#0d62a4">TM</text>
+            </svg>
+          </div>
 
-        <div class="brand-divider"></div>
+          <div class="brand-divider"></div>
 
-        <div class="header-title">
-          <div class="portal-badge">UP Project • Prerna Portal Complaints</div>
-          <h1>Prerna Portal Complaints Command Center</h1>
-          <div class="header-tagline">Uttar Pradesh ICT &amp; Smart Class Service Monitoring • Real-Time Resolution Analytics</div>
-          <div class="header-subtitle">
-            <span class="sync-pill">
-              <span class="status-dot" id="statusDot"></span>
-              <span id="connectionStatus">Connecting to live backend...</span>
-            </span>
-            <span id="lastUpdated"></span>
+          <div class="header-title">
+            <div class="portal-badge">UP Project • Prerna Portal Complaints</div>
+            <h1>Prerna Portal Complaints Command Center</h1>
+            <div class="header-subtitle">
+              <span class="sync-pill">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="connectionStatus">Connecting to live backend...</span>
+              </span>
+              <span id="lastUpdated"></span>
+            </div>
           </div>
         </div>
+
+        <div class="header-actions">
+          <button class="btn" id="sidebarToggleBtn" title="Toggle Left Sidebar">☰ Sidebar</button>
+          <button class="btn" id="fullscreenBtn" title="Toggle Full Screen">⛶ Full Screen</button>
+          <button class="btn" id="themeToggleBtn" title="Switch Light / Dark Mode">🌙 Dark Mode</button>
+          <label style="font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-secondary);">
+            <input type="checkbox" id="autoRefreshToggle" checked />
+            Auto-refresh (30s)
+          </label>
+          <button class="btn btn-primary" id="refreshBtn">↻ Refresh Data</button>
+          <button class="btn" id="exportBtn">⬇ Export CSV</button>
+        </div>
+      </header>
+
+      <!-- Error Alert -->
+      <div class="alert alert-warning" id="alertBanner" style="margin-bottom: 8px;">
+        <span id="alertMessage">Unable to reach the live sheet. Ensure the backend server is running and the Google Sheet is shared as "Anyone with the link can view".</span>
       </div>
 
-      <div class="header-actions">
-        <button class="btn" id="fullscreenBtn" title="Toggle Full Screen">⛶ Full Screen</button>
-        <button class="btn" id="themeToggleBtn" title="Switch Light / Dark Mode">🌙 Dark Mode</button>
-        <label style="font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-secondary);">
-          <input type="checkbox" id="autoRefreshToggle" checked />
-          Auto-refresh (30s)
-        </label>
-        <button class="btn btn-primary" id="refreshBtn">↻ Refresh Data</button>
-        <button class="btn" id="exportBtn">⬇ Export CSV</button>
-      </div>
-    </header>
-
-    <!-- Error Alert -->
-    <div class="alert alert-warning" id="alertBanner">
-      <span id="alertMessage">Unable to reach the live sheet. Ensure the backend server is running and the Google Sheet is shared as "Anyone with the link can view".</span>
+      <!-- 3-Page Navigation Bar -->
+      <nav class="page-nav" id="pageNav" aria-label="Dashboard Pages">
+        <div class="page-tabs">
+          <button type="button" class="page-tab-btn active" data-page="page1">
+            <span class="page-tab-num">1</span>
+            <span>Overview &amp; Analytics</span>
+          </button>
+          <button type="button" class="page-tab-btn" data-page="page2">
+            <span class="page-tab-num">2</span>
+            <span>Project × Vendor Summary</span>
+          </button>
+          <button type="button" class="page-tab-btn" data-page="page3">
+            <span class="page-tab-num">3</span>
+            <span>Complaints Records Explorer</span>
+          </button>
+        </div>
+        <div style="font-size:0.78rem; color:var(--muted); font-weight:600;" id="pageFilterIndicator">Showing all 589 records</div>
+      </nav>
     </div>
+
+    <!-- Workspace Body: Frozen Left Sidebar + Scrollable Main Content -->
+    <div class="workspace-body">
+      <aside class="app-sidebar" id="appSidebar" aria-label="Sidebar Navigation">
+        <div>
+          <div class="sidebar-section-title">Dashboard Pages</div>
+          <div class="sidebar-nav-list">
+            <button type="button" class="sidebar-nav-btn active" data-page="page1">
+              <span>1. Overview &amp; Analytics</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" data-page="page2">
+              <span>2. Project × Vendor</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" data-page="page3">
+              <span>3. Records Explorer</span>
+              <span class="sidebar-count" id="sbRecordCount">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">Projects (Quick Filter)</div>
+          <div class="sidebar-nav-list" id="sidebarProjectList"></div>
+        </div>
+
+        <div class="sidebar-summary-box">
+          <div class="sidebar-section-title" style="padding:0 0 2px;">Live Snapshot</div>
+          <div class="sidebar-stat-row"><span>Total Cases</span><strong id="sbTotal">0</strong></div>
+          <div class="sidebar-stat-row"><span>Open Cases</span><strong id="sbOpen" style="color:var(--warning);">0</strong></div>
+          <div class="sidebar-stat-row"><span>Resolved</span><strong id="sbClosed" style="color:var(--success);">0</strong></div>
+          <div class="sidebar-stat-row"><span>Resolution Rate</span><strong id="sbRate">0%</strong></div>
+        </div>
+      </aside>
+
+      <main class="main-scroll-area" id="mainScrollArea">
+        <div class="container">
+
+    <!-- PAGE 1: Overview & Analytics (Filters -> KPIs -> 4 Charts up to Final Remark Breakdown) -->
+    <div class="page-panel active" id="page1">
 
     <!-- Animated Filter Studio -->
     <section class="filter-studio reveal delay-1">
@@ -1075,7 +1548,7 @@
 
     <!-- Animated Charts Grid -->
     <section class="charts-grid reveal delay-3">
-      <div class="chart-card">
+      <div class="chart-card" data-chart-card="vendor">
         <div class="chart-header">
           <div class="chart-title-wrap">
             <h3>Vendor-Wise Complaints (Open vs Closed)</h3>
@@ -1084,44 +1557,91 @@
           <div class="chart-controls">
             <button class="btn btn-sm btn-active" id="btnAllVendors">All</button>
             <button class="btn btn-sm" id="btnOemVendors">OEM Vendors Only</button>
+            <button type="button" class="chart-zoom-btn" data-zoom-btn>⤢ Enlarge</button>
           </div>
         </div>
         <div class="chart-container"><canvas id="vendorChart"></canvas></div>
       </div>
 
-      <div class="chart-card">
+      <div class="chart-card" data-chart-card="monthly">
         <div class="chart-header">
           <div class="chart-title-wrap">
             <h3>Monthly Complaints Inflow &amp; Closures (Col H &amp; Col AC)</h3>
             <span class="chart-hint">Inflow by complaint date alongside monthly closures</span>
           </div>
+          <div class="chart-controls">
+            <button type="button" class="chart-zoom-btn" data-zoom-btn>⤢ Enlarge</button>
+          </div>
         </div>
         <div class="chart-container"><canvas id="monthlyChart"></canvas></div>
       </div>
 
-      <div class="chart-card">
+      <div class="chart-card" data-chart-card="district">
         <div class="chart-header">
           <div class="chart-title-wrap">
             <h3>District Volumes (Top 15 Districts)</h3>
             <span class="chart-hint">Click any district bar to inspect regional cases</span>
           </div>
+          <div class="chart-controls">
+            <button type="button" class="chart-zoom-btn" data-zoom-btn>⤢ Enlarge</button>
+          </div>
         </div>
         <div class="chart-container"><canvas id="districtChart"></canvas></div>
       </div>
 
-      <div class="chart-card">
+      <div class="chart-card" data-chart-card="remark">
         <div class="chart-header">
           <div class="chart-title-wrap">
             <h3>Final Remark Breakdown (Col AF)</h3>
             <span class="chart-hint">Click any segment to filter by Final Remark</span>
+          </div>
+          <div class="chart-controls">
+            <button type="button" class="chart-zoom-btn" data-zoom-btn>⤢ Enlarge</button>
           </div>
         </div>
         <div class="chart-container"><canvas id="remarkChart"></canvas></div>
       </div>
     </section>
 
+    </div><!-- End PAGE 1 -->
+
+    <!-- PAGE 2: Project x Vendor x Final Remark Summary -->
+    <div class="page-panel" id="page2">
+      <section class="filter-studio" style="margin-bottom: 18px;">
+        <div class="project-pills-row" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+          <div class="pills-group" id="page2ProjectPills">
+            <span class="pills-label">Filter Project:</span>
+          </div>
+          <button class="btn btn-sm" id="page2ResetBtn">↺ Reset All Filters</button>
+        </div>
+      </section>
+
+      <section class="matrix-card" id="matrixCard">
+        <div class="table-header">
+          <div class="table-header-left">
+            <h3>Project × Vendor × Final Remark Summary</h3>
+            <span class="count-badge" id="matrixProjectCount">0 projects</span>
+            <span style="font-size: 0.78rem; color: var(--muted);">Click any count cell to jump straight to those records • Click a project to collapse/expand</span>
+          </div>
+          <div class="records-toolbar">
+            <button class="btn btn-sm" id="matrixExpandAllBtn">▾ Expand All</button>
+            <button class="btn btn-sm" id="matrixCollapseAllBtn">▸ Collapse All</button>
+          </div>
+        </div>
+        <div class="table-wrapper" id="matrixTableWrap">
+          <table class="matrix-table">
+            <thead id="matrixHead"></thead>
+            <tbody id="matrixBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div><!-- End PAGE 2 -->
+
+    <!-- PAGE 3: Complaints Records Explorer -->
+    <div class="page-panel" id="page3">
+
     <!-- Advanced Complaints Records Explorer -->
-    <section class="records-card reveal delay-4">
+    <section class="records-card">
       <div class="table-header">
         <div class="table-header-left">
           <h3>Complaints Records Explorer</h3>
@@ -1162,6 +1682,16 @@
         </div>
       </div>
     </section>
+
+    </div><!-- End PAGE 3 -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Crisp Chart Enlarge Modal (Zero Blur) -->
+  <div class="chart-modal-overlay" id="chartModalOverlay">
+    <div class="chart-modal-slot" id="chartModalSlot"></div>
   </div>
 
   <!-- Slide-Over Case Detail Drawer -->
@@ -1199,28 +1729,59 @@
       /^192\.168\.|^10\.|^172\.(1[6-9]|2\d|3[01])\./.test(window.location.hostname);
     const DATA_URLS = IS_LOCAL_HOST ? ["/api/data", DIRECT_SHEET_URL] : [DIRECT_SHEET_URL];
 
-    // Exact 0-based column indices from the live Google Sheet (unchanged)
+    // Dynamic header-based column resolver (adapts automatically if columns are inserted/shifted in Google Sheets)
     const IDX = {
-      SNO: 1,            // B: S No
-      PROJECT: 2,        // C: Project
-      CASE_ID: 4,        // E: CaseID
-      UNIQUE_CODE: 5,    // F: Unique Code
-      DATE: 7,           // H: Date
-      DISTRICT: 10,      // K: District
-      BLOCK: 11,         // L: Block
-      UDISE_CODE: 12,    // M: UDISE Code
-      AGENCY_CODE: 13,   // N: Agency Code
-      SCHOOL: 14,        // O: School Name
-      VENDOR_PRIMARY: 20,// U: Vendor (first)
-      HW: 21,            // V: H/W (Hardware Name)
-      ISSUE: 22,         // W: Issue
-      LOG_DATE: 26,      // AA: Log date
-      EDIQUE_STATUS: 27, // AB: EdiQue Status
-      CLOSED_DATE: 28,   // AC: Closed Date
-      PORTAL_STATUS: 29, // AD: Portal Status
-      FINAL_REMARK: 31,  // AF: Final Remark
-      VENDOR: 33         // AH: Vendor (standardized)
+      SNO: 1,
+      PROJECT: 2,
+      CASE_ID: 4,
+      UNIQUE_CODE: 5,
+      DATE: 7,
+      DISTRICT: 10,
+      BLOCK: 11,
+      UDISE_CODE: 12,
+      AGENCY_CODE: 13,
+      SCHOOL: 14,
+      VENDOR_PRIMARY: 21,
+      HW: 22,
+      ISSUE: 23,
+      LOG_DATE: 27,
+      EDIQUE_STATUS: 28,
+      CLOSED_DATE: 29,
+      PORTAL_STATUS: 30,
+      FINAL_REMARK: 32,
+      VENDOR: 34
     };
+
+    function resolveColumnIndices(hdrs) {
+      const norm = hdrs.map(h => String(h || "").trim().toLowerCase());
+      const findFirst = (name, fallback) => {
+        const i = norm.indexOf(name.toLowerCase());
+        return i !== -1 ? i : fallback;
+      };
+      const findLast = (name, fallback) => {
+        const i = norm.lastIndexOf(name.toLowerCase());
+        return i !== -1 ? i : fallback;
+      };
+      IDX.SNO = findFirst("s no", 1);
+      IDX.PROJECT = findFirst("project", 2);
+      IDX.CASE_ID = findFirst("caseid", 4);
+      IDX.UNIQUE_CODE = findFirst("unique code", 5);
+      IDX.DATE = findFirst("date", 7);
+      IDX.DISTRICT = findFirst("district", 10);
+      IDX.BLOCK = findFirst("block", 11);
+      IDX.UDISE_CODE = findFirst("udise code", 12);
+      IDX.AGENCY_CODE = findFirst("agency code", 13);
+      IDX.SCHOOL = findFirst("school name", 14);
+      IDX.VENDOR_PRIMARY = findFirst("vendor", 21);
+      IDX.HW = findFirst("h/w", 22);
+      IDX.ISSUE = findFirst("issue", 23);
+      IDX.LOG_DATE = findFirst("log date", 27);
+      IDX.EDIQUE_STATUS = findFirst("edique status", 28);
+      IDX.CLOSED_DATE = findFirst("closed date", 29);
+      IDX.PORTAL_STATUS = findFirst("portal status", 30);
+      IDX.FINAL_REMARK = findFirst("final remark", 32);
+      IDX.VENDOR = findLast("vendor", 34);
+    }
 
     const NON_OEM_BUCKETS = new Set([
       "assign to team",
@@ -1255,14 +1816,39 @@
 
     let headers = [];
     let rawRecords = [];
-    let filteredRecords = [];
-    let topSelections = {
-      project: new Set(),
-      vendor: new Set(),
-      hw: new Set(),
-      district: new Set(),
-      finalRemark: new Set()
+
+    function createEmptySelections() {
+      return {
+        project: new Set(),
+        vendor: new Set(),
+        hw: new Set(),
+        district: new Set(),
+        finalRemark: new Set()
+      };
+    }
+
+    const pageStates = {
+      page1: {
+        records: [],
+        selections: createEmptySelections(),
+        oemOnlyMode: false
+      },
+      page2: {
+        records: [],
+        projectSet: new Set(),
+        collapsedProjects: new Set()
+      },
+      page3: {
+        records: [],
+        projectSet: new Set(),
+        caseState: "",
+        tableFilters: {},
+        tableSelectCounts: {},
+        sortState: { key: null, asc: true },
+        currentPage: 1
+      }
     };
+
     let topOptionsMeta = {
       project: { btnId: "projectFilterBtn", label: "All Projects", chipLabel: "Project", counts: {} },
       vendor: { btnId: "vendorFilterBtn", label: "All Vendors", chipLabel: "Vendor", counts: {} },
@@ -1270,15 +1856,12 @@
       district: { btnId: "districtFilterBtn", label: "All Districts", chipLabel: "District", counts: {} },
       finalRemark: { btnId: "finalRemarkFilterBtn", label: "All Final Remarks", chipLabel: "Final Remark", counts: {} }
     };
-    let tableFilters = {};
-    let tableSelectCounts = {};
     let activeMsState = null;
-    let sortState = { key: null, asc: true };
-    let currentPage = 1;
     const PAGE_SIZE = 25;
     let autoRefreshTimer = null;
-    let oemOnlyMode = false;
     let viewMode = "table";
+    let activePage = "page1";
+    let enlargedChartState = null;
     let kpiAnimState = { total: 0, open: 0, resolved: 0, rate: 0 };
 
     let charts = { vendor: null, monthly: null, district: null, remark: null };
@@ -1301,8 +1884,39 @@
     function bindEvents() {
       document.getElementById("refreshBtn").addEventListener("click", fetchLiveData);
       document.getElementById("exportBtn").addEventListener("click", exportFilteredCSV);
-      document.getElementById("resetFiltersBtn").addEventListener("click", resetFilters);
+      document.getElementById("resetFiltersBtn").addEventListener("click", resetPage1Filters);
+      document.getElementById("page2ResetBtn").addEventListener("click", resetPage2Filters);
       document.getElementById("clearTableFiltersBtn").addEventListener("click", clearTableFilters);
+
+      document.querySelectorAll("#pageNav .page-tab-btn, #appSidebar .sidebar-nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          switchPage(btn.getAttribute("data-page"));
+          if (window.innerWidth <= 960) {
+            document.getElementById("appSidebar").classList.remove("mobile-open");
+          }
+        });
+      });
+
+      document.getElementById("sidebarToggleBtn").addEventListener("click", () => {
+        const sb = document.getElementById("appSidebar");
+        if (window.innerWidth <= 960) {
+          sb.classList.toggle("mobile-open");
+        } else {
+          sb.classList.toggle("collapsed");
+          setTimeout(() => { Object.values(charts).forEach(c => { if (c && c.resize) c.resize(); }); }, 260);
+        }
+      });
+
+      document.getElementById("matrixExpandAllBtn").addEventListener("click", () => {
+        pageStates.page2.collapsedProjects.clear();
+        renderProjectMatrix();
+      });
+      document.getElementById("matrixCollapseAllBtn").addEventListener("click", () => {
+        pageStates.page2.collapsedProjects = new Set(pageStates.page2.records.map(r => r.project));
+        renderProjectMatrix();
+      });
+
+      setupChartZoomControls();
       document.getElementById("autoRefreshToggle").addEventListener("change", setupAutoRefresh);
       document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
       document.getElementById("fullscreenBtn").addEventListener("click", toggleFullscreen);
@@ -1310,13 +1924,13 @@
       document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
       document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
 
-      // Top multi-select filter buttons
+      // Top multi-select filter buttons (Page 1 only)
       Object.entries(topOptionsMeta).forEach(([field, meta]) => {
         const btn = document.getElementById(meta.btnId);
         if (btn) {
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            openMultiSelect(btn, field, meta.counts, topSelections[field], meta.label);
+            openMultiSelect(btn, field, meta.counts, pageStates.page1.selections[field], meta.label, applyPage1Filters);
           });
         }
       });
@@ -1332,26 +1946,31 @@
           if (!q || opt.toLowerCase().includes(q)) activeMsState.selectedSet.add(opt);
         });
         renderMultiSelectOptions();
-        applyFilters();
+        if (activeMsState.onChange) activeMsState.onChange();
       });
       document.getElementById("msClearBtn").addEventListener("click", () => {
         if (!activeMsState) return;
         activeMsState.selectedSet.clear();
         renderMultiSelectOptions();
-        applyFilters();
+        if (activeMsState.onChange) activeMsState.onChange();
       });
       document.addEventListener("click", () => closeMultiSelect());
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMultiSelect(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeMultiSelect();
+          minimizeEnlargedChart();
+        }
+      });
       window.addEventListener("resize", () => closeMultiSelect());
 
       document.getElementById("btnAllVendors").addEventListener("click", () => {
-        oemOnlyMode = false;
+        pageStates.page1.oemOnlyMode = false;
         document.getElementById("btnAllVendors").classList.add("btn-active");
         document.getElementById("btnOemVendors").classList.remove("btn-active");
         updateCharts();
       });
       document.getElementById("btnOemVendors").addEventListener("click", () => {
-        oemOnlyMode = true;
+        pageStates.page1.oemOnlyMode = true;
         document.getElementById("btnOemVendors").classList.add("btn-active");
         document.getElementById("btnAllVendors").classList.remove("btn-active");
         updateCharts();
@@ -1359,8 +1978,9 @@
 
       document.querySelectorAll("#quickStatusTabs .seg-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.getElementById("caseStateFilter").value = btn.getAttribute("data-state");
-          applyFilters();
+          pageStates.page3.caseState = btn.getAttribute("data-state") || "";
+          pageStates.page3.currentPage = 1;
+          applyPage3Filters();
         });
       });
 
@@ -1376,14 +1996,14 @@
       });
 
       ["searchInput", "caseStateFilter", "dateFrom", "dateTo"]
-        .forEach(id => document.getElementById(id).addEventListener("input", applyFilters));
+        .forEach(id => document.getElementById(id).addEventListener("input", applyPage1Filters));
 
       document.getElementById("prevPageBtn").addEventListener("click", () => {
-        if (currentPage > 1) { currentPage--; renderRecords(); }
+        if (pageStates.page3.currentPage > 1) { pageStates.page3.currentPage--; renderRecords(); }
       });
       document.getElementById("nextPageBtn").addEventListener("click", () => {
-        const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
-        if (currentPage < totalPages) { currentPage++; renderRecords(); }
+        const totalPages = Math.max(1, Math.ceil(pageStates.page3.records.length / PAGE_SIZE));
+        if (pageStates.page3.currentPage < totalPages) { pageStates.page3.currentPage++; renderRecords(); }
       });
     }
 
@@ -1553,6 +2173,20 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     }
 
+    function normalizeVendorDetail(v) {
+      const val = (v || "").trim();
+      if (!val) return "Unspecified";
+      const lower = val.toLowerCase();
+      if (lower === "bpe" || lower === "bpee") return "Bpee";
+      if (lower === "view sonic" || lower === "viewsonic") return "Viewsonic";
+      if (lower === "benq") return "BenQ";
+      if (lower === "assign to team") return "Assign to Team";
+      if (lower === "to be verify") return "To Be Verify";
+      if (lower === "theft case") return "Theft Case";
+      if (lower === "damage") return "Damage";
+      return val;
+    }
+
     function normalizeVendor(v) {
       const val = (v || "").trim();
       if (!val) return "Others";
@@ -1611,12 +2245,15 @@
       if (nonEmptyRows.length < 2) return;
 
       headers = nonEmptyRows[0].map(h => (h || "").trim());
+      resolveColumnIndices(headers);
 
       rawRecords = nonEmptyRows.slice(1).map(row => {
         const cell = (i) => (row[i] !== undefined && row[i] !== null ? String(row[i]).trim() : "");
         const finalRemark = normalizeRemark(cell(IDX.FINAL_REMARK));
         const isClosed = finalRemark.toUpperCase() === "RESOLVED";
-        const vendorVal = normalizeVendor(cell(IDX.VENDOR) || cell(IDX.VENDOR_PRIMARY));
+        const rawVendorStr = cell(IDX.VENDOR) || cell(IDX.VENDOR_PRIMARY);
+        const vendorVal = normalizeVendor(rawVendorStr);
+        const vendorDetailVal = normalizeVendorDetail(rawVendorStr);
 
         const dateStr = cell(IDX.DATE);
         const logDateStr = cell(IDX.LOG_DATE);
@@ -1644,6 +2281,7 @@
           agencyCode: cell(IDX.AGENCY_CODE),
           school: cell(IDX.SCHOOL),
           vendor: vendorVal,
+          vendorDetail: vendorDetailVal,
           hw: hwVal,
           issue: cell(IDX.ISSUE),
           ediqueStatus: cell(IDX.EDIQUE_STATUS),
@@ -1655,18 +2293,50 @@
       });
 
       populateFilterDropdowns();
-      populateTableSelectFilters();
-      buildProjectPills();
-      applyFilters();
+      applyPage1Filters();
+      applyPage2Filters();
+      applyPage3Filters();
+      buildSidebarProjects();
+      updateShellStats();
     }
 
-    function buildProjectPills() {
-      const container = document.getElementById("projectPills");
-      container.innerHTML = `<span class="pills-label">Quick Project:</span>`;
+    function getActivePageProjectSet() {
+      if (activePage === "page2") return pageStates.page2.projectSet;
+      if (activePage === "page3") return pageStates.page3.projectSet;
+      return pageStates.page1.selections.project;
+    }
+
+    function applyActivePageFilters() {
+      if (activePage === "page2") applyPage2Filters();
+      else if (activePage === "page3") applyPage3Filters();
+      else applyPage1Filters();
+    }
+
+    function switchPage(pageId) {
+      activePage = pageId;
+      closeMultiSelect();
+      document.querySelectorAll("#pageNav .page-tab-btn, #appSidebar .sidebar-nav-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-page") === pageId);
+      });
+      document.querySelectorAll(".page-panel").forEach(p => {
+        p.classList.toggle("active", p.id === pageId);
+      });
+      buildSidebarProjects();
+      updateShellStats();
+      if (pageId === "page1") {
+        setTimeout(() => { Object.values(charts).forEach(c => { if (c && c.resize) c.resize(); }); }, 50);
+      }
+      const scroller = document.getElementById("mainScrollArea");
+      if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function buildProjectPillsInto(containerId, labelText, selSet, onApply) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = `<span class="pills-label">${labelText}</span>`;
       const counts = {};
       rawRecords.forEach(r => { counts[r.project] = (counts[r.project] || 0) + 1; });
 
-      const selSet = topSelections.project;
       const makePill = (val, label, count) => {
         const btn = document.createElement("button");
         const isActive = val === "" ? selSet.size === 0 : selSet.has(val);
@@ -1679,7 +2349,7 @@
             if (selSet.has(val)) selSet.delete(val);
             else selSet.add(val);
           }
-          applyFilters();
+          onApply();
         });
         container.appendChild(btn);
       };
@@ -1690,8 +2360,43 @@
       });
     }
 
+    function buildSidebarProjects() {
+      const list = document.getElementById("sidebarProjectList");
+      if (!list) return;
+      list.innerHTML = "";
+      const counts = {};
+      rawRecords.forEach(r => { counts[r.project] = (counts[r.project] || 0) + 1; });
+      const selSet = getActivePageProjectSet();
+
+      const addBtn = (val, label, count) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive = val === "" ? selSet.size === 0 : selSet.has(val);
+        btn.className = "sidebar-nav-btn" + (isActive ? " active" : "");
+        btn.innerHTML = `<span>${escapeHtml(label)}</span><span class="sidebar-count">${count}</span>`;
+        btn.addEventListener("click", () => {
+          if (val === "") selSet.clear();
+          else if (selSet.has(val)) selSet.delete(val);
+          else selSet.add(val);
+          applyActivePageFilters();
+        });
+        list.appendChild(btn);
+      };
+
+      addBtn("", "All Projects", rawRecords.length);
+      Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([proj, cnt]) => {
+        addBtn(proj, proj, cnt);
+      });
+    }
+
+    function buildProjectPills() {
+      buildProjectPillsInto("projectPills", "Quick Project:", pageStates.page1.selections.project, applyPage1Filters);
+      buildProjectPillsInto("page2ProjectPills", "Filter Project:", pageStates.page2.projectSet, applyPage2Filters);
+      buildSidebarProjects();
+    }
+
     function populateFilterDropdowns() {
-      // Cascading multi-select options are dynamically computed inside applyFilters()
+      // Cascading multi-select options are dynamically computed per page filter pipeline
     }
 
     function computeOptionCounts(field, sourceRecords) {
@@ -1728,14 +2433,14 @@
       }
     }
 
-    function openMultiSelect(btnEl, field, counts, selectedSet, defaultLabel) {
+    function openMultiSelect(btnEl, field, counts, selectedSet, defaultLabel, onChange = applyPage1Filters) {
       const popover = document.getElementById("msPopover");
       if (activeMsState && activeMsState.btnEl === btnEl && popover.classList.contains("open")) {
         closeMultiSelect();
         return;
       }
 
-      activeMsState = { btnEl, field, counts, selectedSet, defaultLabel };
+      activeMsState = { btnEl, field, counts, selectedSet, defaultLabel, onChange };
       document.getElementById("msSearchInput").value = "";
       renderMultiSelectOptions();
 
@@ -1763,7 +2468,7 @@
 
     function renderMultiSelectOptions() {
       if (!activeMsState) return;
-      const { field, counts, selectedSet } = activeMsState;
+      const { field, counts, selectedSet, onChange } = activeMsState;
       const q = document.getElementById("msSearchInput").value.toLowerCase().trim();
       const list = document.getElementById("msOptionsList");
       list.innerHTML = "";
@@ -1798,7 +2503,7 @@
           if (e.target.checked) selectedSet.add(v);
           else selectedSet.delete(v);
           document.getElementById("msSelectedSummary").textContent = `${selectedSet.size} selected`;
-          applyFilters();
+          if (onChange) onChange();
         });
         list.appendChild(label);
       });
@@ -1808,6 +2513,7 @@
       const thead = document.getElementById("tableHead");
       thead.innerHTML = "";
       const trHead = document.createElement("tr");
+      const p3 = pageStates.page3;
 
       TABLE_DISPLAY_COLS.forEach(col => {
         const th = document.createElement("th");
@@ -1815,16 +2521,16 @@
         titleDiv.className = "th-title";
         titleDiv.innerHTML = `<span>${col.label}</span><span class="sort-indicator" data-col="${col.key}"></span>`;
         titleDiv.addEventListener("click", () => {
-          if (sortState.key === col.key) sortState.asc = !sortState.asc;
-          else { sortState.key = col.key; sortState.asc = true; }
+          if (p3.sortState.key === col.key) p3.sortState.asc = !p3.sortState.asc;
+          else { p3.sortState.key = col.key; p3.sortState.asc = true; }
           updateSortIndicators();
-          applyFilters();
+          applyPage3Filters();
         });
         th.appendChild(titleDiv);
 
         if (col.filterType === "select") {
-          if (!tableFilters[col.key] || !(tableFilters[col.key] instanceof Set)) {
-            tableFilters[col.key] = new Set();
+          if (!p3.tableFilters[col.key] || !(p3.tableFilters[col.key] instanceof Set)) {
+            p3.tableFilters[col.key] = new Set();
           }
           const btn = document.createElement("button");
           btn.type = "button";
@@ -1833,7 +2539,7 @@
           btn.innerHTML = `<span class="ms-trigger-text">All</span><span>▾</span>`;
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            openMultiSelect(btn, col.key, tableSelectCounts[col.key] || {}, tableFilters[col.key], "All");
+            openMultiSelect(btn, col.key, p3.tableSelectCounts[col.key] || {}, p3.tableFilters[col.key], "All", applyPage3Filters);
           });
           th.appendChild(btn);
         } else {
@@ -1843,8 +2549,8 @@
           inp.id = `tblFilter_${col.key}`;
           inp.placeholder = "Filter...";
           inp.addEventListener("input", (e) => {
-            tableFilters[col.key] = e.target.value.toLowerCase().trim();
-            applyFilters();
+            p3.tableFilters[col.key] = e.target.value.toLowerCase().trim();
+            applyPage3Filters();
           });
           th.appendChild(inp);
         }
@@ -1855,14 +2561,15 @@
     }
 
     function populateTableSelectFilters(sourceRecords = rawRecords) {
+      const p3 = pageStates.page3;
       TABLE_DISPLAY_COLS.filter(c => c.filterType === "select").forEach(col => {
-        if (!tableFilters[col.key] || !(tableFilters[col.key] instanceof Set)) {
-          tableFilters[col.key] = new Set();
+        if (!p3.tableFilters[col.key] || !(p3.tableFilters[col.key] instanceof Set)) {
+          p3.tableFilters[col.key] = new Set();
         }
-        tableSelectCounts[col.key] = pruneAndUpdateMultiSelect(
+        p3.tableSelectCounts[col.key] = pruneAndUpdateMultiSelect(
           `tblFilter_${col.key}`,
           col.key,
-          tableFilters[col.key],
+          p3.tableFilters[col.key],
           "All",
           sourceRecords
         );
@@ -1870,6 +2577,7 @@
     }
 
     function updateSortIndicators() {
+      const sortState = pageStates.page3.sortState;
       document.querySelectorAll(".sort-indicator").forEach(el => {
         const key = el.getAttribute("data-col");
         el.textContent = sortState.key === key ? (sortState.asc ? "▲" : "▼") : "";
@@ -1877,36 +2585,34 @@
     }
 
     function clearTableFilters() {
+      const p3 = pageStates.page3;
+      p3.projectSet.clear();
+      p3.caseState = "";
       TABLE_DISPLAY_COLS.forEach(col => {
         if (col.filterType === "select") {
-          tableFilters[col.key] = new Set();
+          p3.tableFilters[col.key] = new Set();
           const btn = document.getElementById(`tblFilter_${col.key}`);
-          if (btn) updateMultiSelectTrigger(btn, tableFilters[col.key], "All");
+          if (btn) updateMultiSelectTrigger(btn, p3.tableFilters[col.key], "All");
         } else {
-          tableFilters[col.key] = "";
+          p3.tableFilters[col.key] = "";
           const el = document.getElementById(`tblFilter_${col.key}`);
           if (el) el.value = "";
         }
       });
       if (activeMsState) renderMultiSelectOptions();
-      applyFilters();
+      applyPage3Filters();
     }
 
-    function syncFilterUI() {
-      const caseState = document.getElementById("caseStateFilter").value;
-      buildProjectPills();
-
-      document.querySelectorAll("#quickStatusTabs .seg-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("data-state") === caseState);
-      });
+    function syncPage1FilterUI() {
+      buildProjectPillsInto("projectPills", "Quick Project:", pageStates.page1.selections.project, applyPage1Filters);
 
       const chipsBar = document.getElementById("activeChipsBar");
       chipsBar.innerHTML = "";
       let chipCount = 0;
 
-      // Multi-select chips (Top bar)
+      // Multi-select chips (Page 1 bar only)
       Object.entries(topOptionsMeta).forEach(([field, meta]) => {
-        const selSet = topSelections[field];
+        const selSet = pageStates.page1.selections[field];
         if (selSet.size > 0) {
           chipCount++;
           const chip = document.createElement("span");
@@ -1915,29 +2621,13 @@
           chip.innerHTML = `<span>${meta.chipLabel}: ${escapeHtml(txt)}</span><button title="Clear">×</button>`;
           chip.querySelector("button").addEventListener("click", () => {
             selSet.clear();
-            applyFilters();
+            applyPage1Filters();
           });
           chipsBar.appendChild(chip);
         }
       });
 
-      // Multi-select chips (Table header columns)
-      TABLE_DISPLAY_COLS.filter(c => c.filterType === "select").forEach(col => {
-        const selSet = tableFilters[col.key];
-        if (selSet && selSet.size > 0) {
-          chipCount++;
-          const chip = document.createElement("span");
-          chip.className = "active-chip";
-          chip.innerHTML = `<span>Table ${col.label}: ${escapeHtml([...selSet].join(", "))}</span><button title="Clear">×</button>`;
-          chip.querySelector("button").addEventListener("click", () => {
-            selSet.clear();
-            applyFilters();
-          });
-          chipsBar.appendChild(chip);
-        }
-      });
-
-      // Scalar controls
+      // Scalar controls (Page 1 bar only)
       [
         { id: "searchInput", label: "Search" },
         { id: "caseStateFilter", label: "State" },
@@ -1954,7 +2644,7 @@
           chip.innerHTML = `<span>${c.label}: ${escapeHtml(val)}</span><button title="Remove">×</button>`;
           chip.querySelector("button").addEventListener("click", () => {
             el.value = "";
-            applyFilters();
+            applyPage1Filters();
           });
           chipsBar.appendChild(chip);
         }
@@ -1966,7 +2656,8 @@
       return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
     }
 
-    function applyFilters() {
+    function applyPage1Filters() {
+      const p1 = pageStates.page1;
       const search = document.getElementById("searchInput").value.toLowerCase().trim();
       const caseState = document.getElementById("caseStateFilter").value;
       const dateFrom = document.getElementById("dateFrom").value;
@@ -1985,28 +2676,58 @@
         return true;
       });
 
-      // Cascading multi-select dependency chain: Project -> Vendor -> Hardware -> District -> Final Remark
-      topOptionsMeta.project.counts = pruneAndUpdateMultiSelect("projectFilterBtn", "project", topSelections.project, "All Projects", basePool);
-      const poolProject = topSelections.project.size > 0 ? basePool.filter(r => topSelections.project.has(r.project)) : basePool;
+      // Cascading multi-select dependency chain (Page 1 only): Project -> Vendor -> Hardware -> District -> Final Remark
+      topOptionsMeta.project.counts = pruneAndUpdateMultiSelect("projectFilterBtn", "project", p1.selections.project, "All Projects", basePool);
+      const poolProject = p1.selections.project.size > 0 ? basePool.filter(r => p1.selections.project.has(r.project)) : basePool;
 
-      topOptionsMeta.vendor.counts = pruneAndUpdateMultiSelect("vendorFilterBtn", "vendor", topSelections.vendor, "All Vendors", poolProject);
-      const poolVendor = topSelections.vendor.size > 0 ? poolProject.filter(r => topSelections.vendor.has(r.vendor)) : poolProject;
+      topOptionsMeta.vendor.counts = pruneAndUpdateMultiSelect("vendorFilterBtn", "vendor", p1.selections.vendor, "All Vendors", poolProject);
+      const poolVendor = p1.selections.vendor.size > 0 ? poolProject.filter(r => p1.selections.vendor.has(r.vendor)) : poolProject;
 
-      topOptionsMeta.hw.counts = pruneAndUpdateMultiSelect("hwFilterBtn", "hw", topSelections.hw, "All Hardware", poolVendor);
-      const poolHw = topSelections.hw.size > 0 ? poolVendor.filter(r => topSelections.hw.has(r.hw)) : poolVendor;
+      topOptionsMeta.hw.counts = pruneAndUpdateMultiSelect("hwFilterBtn", "hw", p1.selections.hw, "All Hardware", poolVendor);
+      const poolHw = p1.selections.hw.size > 0 ? poolVendor.filter(r => p1.selections.hw.has(r.hw)) : poolVendor;
 
-      topOptionsMeta.district.counts = pruneAndUpdateMultiSelect("districtFilterBtn", "district", topSelections.district, "All Districts", poolHw);
-      const poolDistrict = topSelections.district.size > 0 ? poolHw.filter(r => topSelections.district.has(r.district)) : poolHw;
+      topOptionsMeta.district.counts = pruneAndUpdateMultiSelect("districtFilterBtn", "district", p1.selections.district, "All Districts", poolHw);
+      const poolDistrict = p1.selections.district.size > 0 ? poolHw.filter(r => p1.selections.district.has(r.district)) : poolHw;
 
-      topOptionsMeta.finalRemark.counts = pruneAndUpdateMultiSelect("finalRemarkFilterBtn", "finalRemark", topSelections.finalRemark, "All Final Remarks", poolDistrict);
-      const poolTopFiltered = topSelections.finalRemark.size > 0 ? poolDistrict.filter(r => topSelections.finalRemark.has(r.finalRemark)) : poolDistrict;
+      topOptionsMeta.finalRemark.counts = pruneAndUpdateMultiSelect("finalRemarkFilterBtn", "finalRemark", p1.selections.finalRemark, "All Final Remarks", poolDistrict);
+      p1.records = p1.selections.finalRemark.size > 0 ? poolDistrict.filter(r => p1.selections.finalRemark.has(r.finalRemark)) : poolDistrict;
 
-      // Sync table column multi-select dropdowns to the active cascading pool
-      populateTableSelectFilters(poolTopFiltered);
+      syncPage1FilterUI();
+      updateKPIs();
+      updateCharts();
+      if (activePage === "page1") {
+        buildSidebarProjects();
+        updateShellStats();
+      }
+    }
 
-      filteredRecords = poolTopFiltered.filter(r => {
+    function applyPage2Filters() {
+      const p2 = pageStates.page2;
+      p2.records = p2.projectSet.size > 0
+        ? rawRecords.filter(r => p2.projectSet.has(r.project))
+        : [...rawRecords];
+
+      buildProjectPillsInto("page2ProjectPills", "Filter Project:", p2.projectSet, applyPage2Filters);
+      renderProjectMatrix();
+      if (activePage === "page2") {
+        buildSidebarProjects();
+        updateShellStats();
+      }
+    }
+
+    function applyPage3Filters() {
+      const p3 = pageStates.page3;
+      const basePool = rawRecords.filter(r => {
+        if (p3.projectSet.size > 0 && !p3.projectSet.has(r.project)) return false;
+        if (p3.caseState && r.caseState !== p3.caseState) return false;
+        return true;
+      });
+
+      populateTableSelectFilters(basePool);
+
+      p3.records = basePool.filter(r => {
         for (const col of TABLE_DISPLAY_COLS) {
-          const fVal = tableFilters[col.key];
+          const fVal = p3.tableFilters[col.key];
           if (!fVal) continue;
           const cellVal = String(r[col.key] || "");
           if (col.filterType === "select") {
@@ -2018,26 +2739,39 @@
         return true;
       });
 
-      if (sortState.key) {
-        filteredRecords.sort((a, b) => {
-          const valA = String(a[sortState.key] || "").toLowerCase();
-          const valB = String(b[sortState.key] || "").toLowerCase();
-          return sortState.asc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+      if (p3.sortState.key) {
+        p3.records.sort((a, b) => {
+          const valA = String(a[p3.sortState.key] || "").toLowerCase();
+          const valB = String(b[p3.sortState.key] || "").toLowerCase();
+          return p3.sortState.asc ? valA.localeCompare(valB) : valB.localeCompare(valA);
         });
       }
 
-      currentPage = 1;
-      syncFilterUI();
-      updateKPIs();
-      updateCharts();
+      p3.currentPage = 1;
+      document.querySelectorAll("#quickStatusTabs .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", (btn.getAttribute("data-state") || "") === p3.caseState);
+      });
+
       renderRecords();
+      updateShellStats();
+      if (activePage === "page3") {
+        buildSidebarProjects();
+      }
     }
 
-    function resetFilters() {
-      Object.values(topSelections).forEach(s => s.clear());
+    function resetPage1Filters() {
+      Object.values(pageStates.page1.selections).forEach(s => s.clear());
       ["searchInput", "caseStateFilter", "dateFrom", "dateTo"]
         .forEach(id => { document.getElementById(id).value = ""; });
-      clearTableFilters();
+      if (activeMsState && activeMsState.onChange === applyPage1Filters) {
+        renderMultiSelectOptions();
+      }
+      applyPage1Filters();
+    }
+
+    function resetPage2Filters() {
+      pageStates.page2.projectSet.clear();
+      applyPage2Filters();
     }
 
     function animateNumber(el, fromVal, toVal, suffix = "") {
@@ -2058,9 +2792,10 @@
     }
 
     function updateKPIs() {
-      const total = filteredRecords.length;
+      const records = pageStates.page1.records;
+      const total = records.length;
       const rawTotal = rawRecords.length || 1;
-      const closed = filteredRecords.filter(r => r.caseState === "Closed").length;
+      const closed = records.filter(r => r.caseState === "Closed").length;
       const open = total - closed;
       const rate = total > 0 ? Math.round((closed / total) * 100) : 0;
 
@@ -2085,6 +2820,82 @@
       }
     }
 
+    function updateShellStats() {
+      const currentState = pageStates[activePage] || pageStates.page1;
+      const activeRecs = currentState.records || [];
+      const total = activeRecs.length;
+      const closed = activeRecs.filter(r => r.caseState === "Closed").length;
+      const open = total - closed;
+      const rate = total > 0 ? Math.round((closed / total) * 100) : 0;
+
+      const sbTot = document.getElementById("sbTotal");
+      if (sbTot) {
+        sbTot.textContent = total.toLocaleString();
+        document.getElementById("sbOpen").textContent = open.toLocaleString();
+        document.getElementById("sbClosed").textContent = closed.toLocaleString();
+        document.getElementById("sbRate").textContent = `${rate}%`;
+      }
+      const sbRec = document.getElementById("sbRecordCount");
+      if (sbRec) {
+        sbRec.textContent = pageStates.page3.records.length.toLocaleString();
+      }
+      const pageInd = document.getElementById("pageFilterIndicator");
+      if (pageInd) {
+        pageInd.textContent = `Showing ${total} of ${rawRecords.length} records`;
+      }
+    }
+
+    // Clean, Blur-Free Chart Enlarge & Minimize Modal (mounts at body root so nothing blurs)
+    function setupChartZoomControls() {
+      const overlay = document.getElementById("chartModalOverlay");
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) minimizeEnlargedChart();
+      });
+
+      document.querySelectorAll(".chart-card[data-chart-card] [data-zoom-btn]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const card = btn.closest(".chart-card[data-chart-card]");
+          if (enlargedChartState && enlargedChartState.card === card) {
+            minimizeEnlargedChart();
+          } else {
+            enlargeChartCard(card);
+          }
+        });
+      });
+    }
+
+    function enlargeChartCard(card) {
+      minimizeEnlargedChart();
+      const placeholder = document.createElement("div");
+      placeholder.style.display = "none";
+      card.parentNode.insertBefore(placeholder, card);
+
+      const overlay = document.getElementById("chartModalOverlay");
+      const slot = document.getElementById("chartModalSlot");
+      slot.appendChild(card);
+      overlay.classList.add("open");
+
+      const btn = card.querySelector("[data-zoom-btn]");
+      if (btn) btn.textContent = "⤡ Minimize";
+      enlargedChartState = { card, placeholder };
+      setTimeout(() => { Object.values(charts).forEach(c => { if (c && c.resize) c.resize(); }); }, 50);
+    }
+
+    function minimizeEnlargedChart() {
+      if (!enlargedChartState) return;
+      const { card, placeholder } = enlargedChartState;
+      const btn = card.querySelector("[data-zoom-btn]");
+      if (btn) btn.textContent = "⤢ Enlarge";
+      if (placeholder.parentNode) {
+        placeholder.parentNode.insertBefore(card, placeholder);
+        placeholder.remove();
+      }
+      document.getElementById("chartModalOverlay").classList.remove("open");
+      enlargedChartState = null;
+      setTimeout(() => { Object.values(charts).forEach(c => { if (c && c.resize) c.resize(); }); }, 50);
+    }
+
     function getChartColors() {
       const styles = getComputedStyle(document.documentElement);
       return {
@@ -2105,10 +2916,13 @@
       Chart.defaults.color = themeColors.tick;
       Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
 
+      const p1 = pageStates.page1;
+      const records = p1.records;
+
       // 1. Vendor-Wise Complaints (Open vs Closed Bars)
       const vendorStats = {};
-      filteredRecords.forEach(r => {
-        if (oemOnlyMode && r.vendor === "Others") return;
+      records.forEach(r => {
+        if (p1.oemOnlyMode && r.vendor === "Others") return;
         if (!vendorStats[r.vendor]) vendorStats[r.vendor] = { open: 0, closed: 0, total: 0 };
         vendorStats[r.vendor].total++;
         if (r.caseState === "Closed") vendorStats[r.vendor].closed++;
@@ -2143,9 +2957,9 @@
           onClick: (_, elements) => {
             if (elements.length > 0) {
               const label = vendorLabels[elements[0].index];
-              if (topSelections.vendor.has(label)) topSelections.vendor.delete(label);
-              else topSelections.vendor.add(label);
-              applyFilters();
+              if (p1.selections.vendor.has(label)) p1.selections.vendor.delete(label);
+              else p1.selections.vendor.add(label);
+              applyPage1Filters();
             }
           }
         }
@@ -2158,7 +2972,7 @@
         if (!monthStats[ym]) monthStats[ym] = { inflow: 0, closedByDate: 0, openFromInflow: 0 };
       };
 
-      filteredRecords.forEach(r => {
+      records.forEach(r => {
         if (r.inflowMonthKey) {
           ensureMonth(r.inflowMonthKey);
           monthStats[r.inflowMonthKey].inflow++;
@@ -2225,7 +3039,7 @@
 
       // 3. District Volumes (Top 15 with Open vs Closed)
       const distStats = {};
-      filteredRecords.forEach(r => {
+      records.forEach(r => {
         if (!distStats[r.district]) distStats[r.district] = { open: 0, closed: 0, total: 0 };
         distStats[r.district].total++;
         if (r.caseState === "Closed") distStats[r.district].closed++;
@@ -2256,9 +3070,9 @@
           onClick: (_, elements) => {
             if (elements.length > 0) {
               const label = distLabels[elements[0].index];
-              if (topSelections.district.has(label)) topSelections.district.delete(label);
-              else topSelections.district.add(label);
-              applyFilters();
+              if (p1.selections.district.has(label)) p1.selections.district.delete(label);
+              else p1.selections.district.add(label);
+              applyPage1Filters();
             }
           }
         }
@@ -2266,7 +3080,7 @@
 
       // 4. Final Remark Breakdown (Col AF)
       const remarkCounts = {};
-      filteredRecords.forEach(r => {
+      records.forEach(r => {
         remarkCounts[r.finalRemark] = (remarkCounts[r.finalRemark] || 0) + 1;
       });
       const sortedRemarks = Object.entries(remarkCounts).sort((a, b) => b[1] - a[1]);
@@ -2293,13 +3107,205 @@
           onClick: (_, elements) => {
             if (elements.length > 0) {
               const label = remarkLabels[elements[0].index];
-              if (topSelections.finalRemark.has(label)) topSelections.finalRemark.delete(label);
-              else topSelections.finalRemark.add(label);
-              applyFilters();
+              if (p1.selections.finalRemark.has(label)) p1.selections.finalRemark.delete(label);
+              else p1.selections.finalRemark.add(label);
+              applyPage1Filters();
             }
           }
         }
       });
+    }
+
+    function drillDownToPage3(criteria) {
+      const p3 = pageStates.page3;
+      p3.projectSet.clear();
+      p3.caseState = "";
+      TABLE_DISPLAY_COLS.forEach(col => {
+        if (col.filterType === "select") {
+          p3.tableFilters[col.key] = new Set();
+        } else {
+          p3.tableFilters[col.key] = "";
+          const el = document.getElementById(`tblFilter_${col.key}`);
+          if (el) el.value = "";
+        }
+      });
+      if (criteria.project) p3.tableFilters.project = new Set([criteria.project]);
+      if (criteria.vendor) p3.tableFilters.vendor = new Set([criteria.vendor]);
+      if (criteria.finalRemark) p3.tableFilters.finalRemark = new Set([criteria.finalRemark]);
+      applyPage3Filters();
+      switchPage("page3");
+    }
+
+    function renderProjectMatrix() {
+      const thead = document.getElementById("matrixHead");
+      const tbody = document.getElementById("matrixBody");
+      const countBadge = document.getElementById("matrixProjectCount");
+      const p2 = pageStates.page2;
+      const records = p2.records;
+      const collapsedProjects = p2.collapsedProjects;
+      if (!thead || !tbody) return;
+
+      const remarkSet = new Set();
+      const projMap = {};
+
+      records.forEach(r => {
+        const proj = r.project || "Unspecified";
+        const vend = r.vendorDetail || "Unspecified";
+        const rem = r.finalRemark || "Unspecified";
+        remarkSet.add(rem);
+
+        if (!projMap[proj]) {
+          projMap[proj] = { total: 0, open: 0, remarks: {}, vendors: {} };
+        }
+        projMap[proj].total++;
+        if (r.caseState === "Open") projMap[proj].open++;
+        projMap[proj].remarks[rem] = (projMap[proj].remarks[rem] || 0) + 1;
+
+        if (!projMap[proj].vendors[vend]) {
+          projMap[proj].vendors[vend] = { total: 0, open: 0, remarks: {}, mappedVendor: r.vendor };
+        }
+        projMap[proj].vendors[vend].total++;
+        if (r.caseState === "Open") projMap[proj].vendors[vend].open++;
+        projMap[proj].vendors[vend].remarks[rem] = (projMap[proj].vendors[vend].remarks[rem] || 0) + 1;
+      });
+
+      const remarkCols = [...remarkSet].sort((a, b) => a.localeCompare(b));
+      const projectNames = Object.keys(projMap).sort((a, b) => projMap[b].total - projMap[a].total);
+      countBadge.textContent = `${projectNames.length} project${projectNames.length === 1 ? "" : "s"}`;
+
+      // Render Header
+      thead.innerHTML = "";
+      const trHead = document.createElement("tr");
+      trHead.innerHTML = `<th>Project</th><th>Vendor</th>` +
+        remarkCols.map(rem => `<th>${escapeHtml(rem)}</th>`).join("") +
+        `<th>Grand Total</th><th class="col-open-head">Open</th><th>Resolution %</th>`;
+      thead.appendChild(trHead);
+
+      tbody.innerHTML = "";
+      if (projectNames.length === 0) {
+        const trEmpty = document.createElement("tr");
+        trEmpty.innerHTML = `<td colspan="${remarkCols.length + 5}" style="text-align:center;padding:24px;color:var(--muted);">No records match current filters.</td>`;
+        tbody.appendChild(trEmpty);
+        return;
+      }
+
+      const grandRemarks = {};
+      let grandTotal = 0;
+      let grandOpen = 0;
+
+      projectNames.forEach(proj => {
+        const pData = projMap[proj];
+        grandTotal += pData.total;
+        grandOpen += pData.open;
+        remarkCols.forEach(rem => {
+          grandRemarks[rem] = (grandRemarks[rem] || 0) + (pData.remarks[rem] || 0);
+        });
+
+        const isCollapsed = collapsedProjects.has(proj);
+        const pRate = pData.total > 0 ? Math.round(((pData.total - pData.open) / pData.total) * 100) : 0;
+
+        // Project Group Header Row
+        const trProj = document.createElement("tr");
+        trProj.className = "matrix-proj-header-row";
+        trProj.addEventListener("click", () => {
+          if (collapsedProjects.has(proj)) collapsedProjects.delete(proj);
+          else collapsedProjects.add(proj);
+          renderProjectMatrix();
+        });
+        trProj.innerHTML = `
+          <td colspan="${remarkCols.length + 5}">
+            <button type="button" class="matrix-proj-toggle">
+              <span class="matrix-proj-chevron ${isCollapsed ? "collapsed" : ""}">▾</span>
+              <span>${escapeHtml(proj)}</span>
+              <span class="badge badge-project">${pData.total} cases</span>
+              <span class="badge badge-resolved">${pData.total - pData.open} resolved (${pRate}%)</span>
+              <span class="badge ${pData.open > 0 ? "badge-open" : "badge-resolved"}">${pData.open} open</span>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(trProj);
+
+        if (!isCollapsed) {
+          const vendorNames = Object.keys(pData.vendors).sort((a, b) => a.localeCompare(b));
+          vendorNames.forEach(vend => {
+            const vData = pData.vendors[vend];
+            const vRate = vData.total > 0 ? Math.round(((vData.total - vData.open) / vData.total) * 100) : 0;
+            const trV = document.createElement("tr");
+            trV.className = "matrix-vendor-row";
+
+            const tdProjSpacer = document.createElement("td");
+            tdProjSpacer.textContent = proj;
+            trV.appendChild(tdProjSpacer);
+
+            const tdVend = document.createElement("td");
+            tdVend.textContent = vend;
+            trV.appendChild(tdVend);
+
+            remarkCols.forEach(rem => {
+              const td = document.createElement("td");
+              const cnt = vData.remarks[rem] || 0;
+              if (cnt > 0) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "matrix-cell-btn" + (rem.toUpperCase() === "RESOLVED" ? " resolved-cell" : "");
+                btn.textContent = cnt;
+                btn.title = `Filter: ${proj} • ${vend} • ${rem}`;
+                btn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  drillDownToPage3({
+                    project: proj,
+                    vendor: vData.mappedVendor || "Others",
+                    finalRemark: rem
+                  });
+                });
+                td.appendChild(btn);
+              } else {
+                td.innerHTML = `<span class="matrix-zero">·</span>`;
+              }
+              trV.appendChild(td);
+            });
+
+            const tdTot = document.createElement("td");
+            tdTot.innerHTML = `<strong>${vData.total}</strong>`;
+            trV.appendChild(tdTot);
+
+            const tdOpen = document.createElement("td");
+            tdOpen.innerHTML = `<span class="matrix-open-badge ${vData.open === 0 ? "zero-open" : ""}">${vData.open}</span>`;
+            trV.appendChild(tdOpen);
+
+            const tdRate = document.createElement("td");
+            tdRate.innerHTML = `<div class="matrix-mini-bar"><div class="matrix-mini-track"><div class="matrix-mini-fill" style="width:${vRate}%"></div></div><span>${vRate}%</span></div>`;
+            trV.appendChild(tdRate);
+
+            tbody.appendChild(trV);
+          });
+        }
+
+        // Project Subtotal Row
+        const trSub = document.createElement("tr");
+        trSub.className = "matrix-subtotal-row";
+        trSub.innerHTML =
+          `<td>${escapeHtml(proj)} Total</td><td></td>` +
+          remarkCols.map(rem => `<td>${pData.remarks[rem] || 0}</td>`).join("") +
+          `<td>${pData.total}</td>` +
+          `<td class="col-open-cell"><span class="matrix-open-badge ${pData.open === 0 ? "zero-open" : ""}">${pData.open}</span></td>` +
+          `<td><div class="matrix-mini-bar"><div class="matrix-mini-track"><div class="matrix-mini-fill" style="width:${pRate}%"></div></div><span>${pRate}%</span></div></td>`;
+        tbody.appendChild(trSub);
+      });
+
+      // Overall Grand Total Row
+      if (projectNames.length > 1) {
+        const gRate = grandTotal > 0 ? Math.round(((grandTotal - grandOpen) / grandTotal) * 100) : 0;
+        const trGrand = document.createElement("tr");
+        trGrand.className = "matrix-grand-row";
+        trGrand.innerHTML =
+          `<td>All Projects Total</td><td></td>` +
+          remarkCols.map(rem => `<td>${grandRemarks[rem] || 0}</td>`).join("") +
+          `<td>${grandTotal}</td>` +
+          `<td><span class="matrix-open-badge ${grandOpen === 0 ? "zero-open" : ""}">${grandOpen}</span></td>` +
+          `<td><div class="matrix-mini-bar"><div class="matrix-mini-track"><div class="matrix-mini-fill" style="width:${gRate}%"></div></div><span>${gRate}%</span></div></td>`;
+        tbody.appendChild(trGrand);
+      }
     }
 
     function getStatusBadgeClass(val) {
@@ -2311,11 +3317,14 @@
     }
 
     function renderRecords() {
-      const totalPages = Math.max(1, Math.ceil(filteredRecords.length / PAGE_SIZE));
+      const p3 = pageStates.page3;
+      const records = p3.records;
+      const currentPage = p3.currentPage;
+      const totalPages = Math.max(1, Math.ceil(records.length / PAGE_SIZE));
       const start = (currentPage - 1) * PAGE_SIZE;
-      const pageRows = filteredRecords.slice(start, start + PAGE_SIZE);
+      const pageRows = records.slice(start, start + PAGE_SIZE);
 
-      document.getElementById("recordCount").textContent = `${filteredRecords.length} records`;
+      document.getElementById("recordCount").textContent = `${records.length} records`;
       document.getElementById("pageInfo").textContent = `Page ${currentPage} of ${totalPages}`;
       document.getElementById("prevPageBtn").disabled = currentPage <= 1;
       document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
@@ -2433,14 +3442,15 @@
     }
 
     function exportFilteredCSV() {
-      if (!filteredRecords.length) return;
-      const rows = [headers, ...filteredRecords.map(r => r.rawRow)];
+      const activeRecords = (pageStates[activePage] && pageStates[activePage].records) || pageStates.page1.records;
+      if (!activeRecords.length) return;
+      const rows = [headers, ...activeRecords.map(r => r.rawRow)];
       const csv = Papa.unparse(rows);
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `up_prerna_complaints_filtered_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `up_prerna_complaints_${activePage}_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }

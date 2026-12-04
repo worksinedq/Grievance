@@ -788,6 +788,510 @@
     .chart-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .chart-container { position: relative; height: 320px; width: 100%; }
 
+    /* Interactive UP District Choropleth Map + Spotlight Panel */
+    .chart-card.up-map-card,
+    .chart-card.remark-wide-card {
+      grid-column: 1 / -1;
+    }
+
+    .up-map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(290px, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 860px) {
+      .up-map-layout { grid-template-columns: 1fr; }
+    }
+
+    .up-map-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(13, 98, 164, 0.06), transparent 68%),
+        var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 465px;
+      overflow: hidden;
+    }
+    [data-theme="dark"] .up-map-stage {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.08), transparent 68%),
+        var(--surface-soft);
+    }
+
+    .up-map-svg-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 390px;
+    }
+
+    #upDistrictSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 430px;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-modal-slot .up-map-layout {
+      flex: 1;
+      min-height: 0;
+    }
+    .chart-modal-slot .up-map-stage,
+    .chart-modal-slot .up-spotlight-panel {
+      min-height: 0;
+      height: 100%;
+    }
+    .chart-modal-slot #upDistrictSvg {
+      max-height: 100%;
+    }
+
+    .up-district-path {
+      cursor: pointer;
+      stroke: rgba(255, 255, 255, 0.85);
+      stroke-width: 1.05;
+      stroke-linejoin: round;
+      transition: fill 0.24s ease, stroke 0.16s ease, stroke-width 0.16s ease, filter 0.16s ease, opacity 0.2s ease;
+    }
+    [data-theme="dark"] .up-district-path {
+      stroke: rgba(15, 23, 42, 0.9);
+    }
+    .up-district-path.inactive {
+      fill: #e2e8f0;
+      cursor: default;
+    }
+    [data-theme="dark"] .up-district-path.inactive {
+      fill: #1e293b;
+    }
+    .up-district-path.inactive:hover {
+      fill: #cbd5e1;
+      stroke: #94a3b8;
+      stroke-width: 1.4;
+    }
+    [data-theme="dark"] .up-district-path.inactive:hover {
+      fill: #334155;
+      stroke: #64748b;
+    }
+    .up-district-path.active:hover {
+      stroke: #0f172a;
+      stroke-width: 2.2;
+      filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.28));
+    }
+    [data-theme="dark"] .up-district-path.active:hover {
+      stroke: #f8fafc;
+      filter: drop-shadow(0 4px 12px rgba(56, 189, 248, 0.45));
+    }
+    .up-district-path.is-dimmed {
+      opacity: 0.42;
+    }
+    .up-district-path.is-selected {
+      opacity: 1 !important;
+      stroke: #0f172a;
+      stroke-width: 2.8;
+      filter: drop-shadow(0 0 12px rgba(37, 99, 235, 0.55));
+    }
+    [data-theme="dark"] .up-district-path.is-selected {
+      stroke: #ffffff;
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.72));
+    }
+
+    .up-map-label {
+      pointer-events: none;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      fill: #0f172a;
+      paint-order: stroke;
+      stroke: rgba(255, 255, 255, 0.85);
+      stroke-width: 2.6px;
+      stroke-linejoin: round;
+    }
+    [data-theme="dark"] .up-map-label {
+      fill: #f8fafc;
+      stroke: rgba(15, 23, 42, 0.9);
+    }
+
+    @keyframes upPulseRing {
+      0% { r: 5; opacity: 0.9; }
+      75% { r: 16; opacity: 0; }
+      100% { r: 16; opacity: 0; }
+    }
+    .up-pulse-ring {
+      pointer-events: none;
+      fill: none;
+      stroke: #ef4444;
+      stroke-width: 2;
+      animation: upPulseRing 2s ease-out infinite;
+    }
+    .up-pulse-ring.selected-beacon {
+      stroke: #2563eb;
+    }
+    .up-pulse-core {
+      pointer-events: none;
+      fill: #ffffff;
+      stroke: #0f172a;
+      stroke-width: 1.8;
+    }
+
+    .up-map-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .up-legend-items {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .up-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .up-legend-swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+    }
+
+    .up-map-tooltip {
+      position: absolute;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      min-width: 235px;
+      max-width: 280px;
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+      font-size: 0.78rem;
+    }
+    .up-map-tooltip.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .up-tt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .up-tt-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .up-tt-total {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary-bright);
+    }
+    .up-tt-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      display: flex;
+      margin: 6px 0 8px;
+    }
+    .up-tt-bar-open { background: #f59e0b; height: 100%; }
+    .up-tt-bar-closed { background: #10b981; height: 100%; }
+    .up-tt-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .up-tt-metric {
+      background: var(--surface-soft);
+      border-radius: 8px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .up-tt-metric span { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+    .up-tt-metric strong { font-size: 0.78rem; font-family: "JetBrains Mono", monospace; }
+    .up-tt-metric.open strong { color: #d97706; }
+    .up-tt-metric.closed strong { color: #059669; }
+    [data-theme="dark"] .up-tt-metric.open strong { color: #fbbf24; }
+    [data-theme="dark"] .up-tt-metric.closed strong { color: #34d399; }
+    .up-tt-vendor {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      border-radius: 8px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .up-tt-vendor.clean {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    /* Synchronized 35% District Spotlight Panel */
+    .up-spotlight-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 465px;
+      overflow-y: auto;
+    }
+    .up-sp-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .up-sp-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .up-sp-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .up-sp-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .up-sp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+    .up-top5-item {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .up-top5-item:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary-bright);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+    }
+    .up-top5-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .up-top5-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    .up-rank-badge {
+      width: 21px;
+      height: 21px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      font-family: "JetBrains Mono", monospace;
+      background: rgba(239, 68, 68, 0.12);
+      color: #dc2626;
+      flex-shrink: 0;
+    }
+    .up-top5-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      display: flex;
+    }
+    .up-top5-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-family: "JetBrains Mono", monospace;
+      color: var(--text-secondary);
+      gap: 6px;
+    }
+    .up-mini-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .up-mini-kpi {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .up-mini-kpi span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .up-mini-kpi strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 800;
+      font-family: "JetBrains Mono", monospace;
+      margin-top: 2px;
+      color: var(--text);
+    }
+    .up-vendor-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      max-height: 250px;
+      padding-right: 2px;
+    }
+    .up-vendor-item {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .up-vendor-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .up-vendor-counts {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Wide Final Remark Card */
+    .remark-wide-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 22px;
+      align-items: center;
+    }
+    @media (max-width: 960px) {
+      .remark-wide-layout { grid-template-columns: 1fr; }
+    }
+    .remark-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .remark-stat-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .remark-stat-btn:hover,
+    .remark-stat-btn.active {
+      border-color: var(--primary-bright);
+      background: rgba(37, 99, 235, 0.08);
+      transform: translateY(-1px);
+    }
+    .remark-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .remark-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .remark-bar-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .remark-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
     /* Advanced Complaints Records Explorer */
     .records-card {
       background: var(--surface);
@@ -857,7 +1361,16 @@
 
     .table-wrapper { overflow-x: auto; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    #tableWrapper {
+      max-height: 72vh;
+      overflow-y: auto;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      position: relative;
+      --tbl-head-row-h: 38px;
+    }
+
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.82rem; }
     thead th {
       background: var(--surface-soft);
       padding: 11px 12px;
@@ -881,6 +1394,39 @@
       padding-bottom: 6px;
     }
     thead th .th-title:hover { color: var(--text); }
+
+    #tableWrapper thead tr.tbl-header-row th {
+      position: sticky;
+      top: 0;
+      z-index: 22;
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+    #tableWrapper thead tr.tbl-header-row th .th-title {
+      padding-bottom: 0;
+    }
+    #tableWrapper thead tr.tbl-filter-row th {
+      position: sticky;
+      top: var(--tbl-head-row-h);
+      z-index: 21;
+      background: var(--surface-solid);
+      padding: 7px 10px 8px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+      vertical-align: middle;
+    }
+    [data-theme="dark"] #tableWrapper thead tr.tbl-filter-row th {
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    .tbl-no-filter {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      opacity: 0.45;
+      padding: 4px 2px;
+      font-weight: 500;
+    }
 
     .col-filter-input, .col-filter-select {
       width: 100%;
@@ -1169,10 +1715,21 @@
     }
     .matrix-card:hover { box-shadow: var(--shadow-hover); }
 
-    .matrix-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    #matrixTableWrap {
+      max-height: 70vh;
+      overflow-y: auto;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      position: relative;
+    }
+
+    .matrix-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.81rem; }
     .matrix-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       background: var(--surface-soft);
-      padding: 10px 12px;
+      padding: 11px 12px;
       text-align: center;
       font-weight: 700;
       font-size: 0.72rem;
@@ -1180,15 +1737,19 @@
       letter-spacing: 0.04em;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
       white-space: nowrap;
     }
     .matrix-table thead th:first-child,
     .matrix-table thead th:nth-child(2) { text-align: left; }
     .matrix-table thead th.col-open-head {
-      background: rgba(244, 63, 94, 0.1);
+      background: #fff1f2;
       color: #e11d48;
     }
-    [data-theme="dark"] .matrix-table thead th.col-open-head { color: #fb7185; }
+    [data-theme="dark"] .matrix-table thead th.col-open-head {
+      background: #3b1926;
+      color: #fb7185;
+    }
 
     .matrix-table tbody td {
       padding: 8px 12px;
@@ -1576,30 +2137,51 @@
         <div class="chart-container"><canvas id="monthlyChart"></canvas></div>
       </div>
 
-      <div class="chart-card" data-chart-card="district">
+      <div class="chart-card up-map-card" data-chart-card="district">
         <div class="chart-header">
           <div class="chart-title-wrap">
-            <h3>District Volumes (Top 15 Districts)</h3>
-            <span class="chart-hint">Click any district bar to inspect regional cases</span>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <h3>Uttar Pradesh District Complaints Choropleth</h3>
+              <span class="count-badge" id="upMapActiveBadge">0 / 75 Districts Active</span>
+            </div>
+            <span class="chart-hint">Hover any district for full metrics • Click an active district to inspect vendor breakdown</span>
           </div>
           <div class="chart-controls">
+            <div class="segmented-tabs" id="upMapModeTabs">
+              <button type="button" class="seg-btn active" data-map-mode="open">Open Cases</button>
+              <button type="button" class="seg-btn" data-map-mode="rate">Resolution %</button>
+            </div>
             <button type="button" class="chart-zoom-btn" data-zoom-btn>⤢ Enlarge</button>
           </div>
         </div>
-        <div class="chart-container"><canvas id="districtChart"></canvas></div>
+
+        <div class="up-map-layout">
+          <div class="up-map-stage" id="upMapStage">
+            <div class="up-map-svg-wrap">
+              <svg id="upDistrictSvg" viewBox="0 0 820 740" role="img" aria-label="Uttar Pradesh 75-District Choropleth Map"></svg>
+            </div>
+            <div class="up-map-legend" id="upMapLegend"></div>
+            <div class="up-map-tooltip" id="upMapTooltip" aria-hidden="true"></div>
+          </div>
+
+          <aside class="up-spotlight-panel" id="districtSpotlightPanel"></aside>
+        </div>
       </div>
 
-      <div class="chart-card" data-chart-card="remark">
+      <div class="chart-card remark-wide-card" data-chart-card="remark">
         <div class="chart-header">
           <div class="chart-title-wrap">
             <h3>Final Remark Breakdown (Col AF)</h3>
-            <span class="chart-hint">Click any segment to filter by Final Remark</span>
+            <span class="chart-hint">Click any segment or category card to filter by Final Remark</span>
           </div>
           <div class="chart-controls">
             <button type="button" class="chart-zoom-btn" data-zoom-btn>⤢ Enlarge</button>
           </div>
         </div>
-        <div class="chart-container"><canvas id="remarkChart"></canvas></div>
+        <div class="remark-wide-layout">
+          <div class="chart-container" style="height: 290px;"><canvas id="remarkChart"></canvas></div>
+          <div class="remark-list-grid" id="remarkBreakdownList"></div>
+        </div>
       </div>
     </section>
 
@@ -1796,19 +2378,19 @@
     ]);
 
     const TABLE_DISPLAY_COLS = [
-      { key: "sNo", label: "S No", filterType: "text" },
+      { key: "sNo", label: "S No", filterType: "none" },
       { key: "project", label: "Project", filterType: "select" },
-      { key: "caseId", label: "CaseID", filterType: "text" },
-      { key: "uniqueCode", label: "Unique Code", filterType: "text" },
-      { key: "dateStr", label: "Date", filterType: "text" },
-      { key: "closedDateStr", label: "Close Date", filterType: "text" },
+      { key: "caseId", label: "CaseID", filterType: "text", placeholder: "Search CaseID..." },
+      { key: "uniqueCode", label: "Unique Code", filterType: "text", placeholder: "Search Code..." },
+      { key: "dateStr", label: "Date", filterType: "text", placeholder: "Filter..." },
+      { key: "closedDateStr", label: "Close Date", filterType: "text", placeholder: "Filter..." },
       { key: "district", label: "District", filterType: "select" },
-      { key: "udiseCode", label: "UDISE Code", filterType: "text" },
-      { key: "agencyCode", label: "Agency Code", filterType: "text" },
-      { key: "school", label: "School Name", filterType: "text" },
+      { key: "udiseCode", label: "UDISE Code", filterType: "text", placeholder: "Search UDISE..." },
+      { key: "agencyCode", label: "Agency Code", filterType: "text", placeholder: "Search Agency..." },
+      { key: "school", label: "School Name", filterType: "text", placeholder: "Search School..." },
       { key: "vendor", label: "Vendor", filterType: "select" },
       { key: "hw", label: "Hardware (H/W)", filterType: "select" },
-      { key: "issue", label: "Issue", filterType: "text" },
+      { key: "issue", label: "Issue", filterType: "text", placeholder: "Search Issue..." },
       { key: "ediqueStatus", label: "EdiQue Status", filterType: "select" },
       { key: "portalStatus", label: "Portal Status", filterType: "select" },
       { key: "finalRemark", label: "Final Remark (AF)", filterType: "select" }
@@ -1831,7 +2413,9 @@
       page1: {
         records: [],
         selections: createEmptySelections(),
-        oemOnlyMode: false
+        oemOnlyMode: false,
+        mapMode: "open",
+        selectedMapDistrict: null
       },
       page2: {
         records: [],
@@ -1864,7 +2448,66 @@
     let enlargedChartState = null;
     let kpiAnimState = { total: 0, open: 0, resolved: 0, rate: 0 };
 
-    let charts = { vendor: null, monthly: null, district: null, remark: null };
+    let charts = { vendor: null, monthly: null, remark: null };
+
+    const UP_MAP_DISTRICTS = [{"key":"AGRA","name":"Agra","cx":147.4,"cy":380.8,"area":3682,"d":"M107,359L111,359L112,358L116,359L118,359L120,360L121,357L123,357L123,356L126,353L126,357L128,358L129,356L128,356L127,354L129,353L132,355L131,358L133,360L135,359L134,357L134,356L136,354L137,354L137,356L139,354L139,351L139,350L141,351L141,350L142,351L144,349L144,348L145,348L147,349L149,347L145,346L145,345L146,344L146,345L148,343L150,346L153,346L157,343L157,341L159,342L162,342L165,343L166,343L168,344L166,353L164,353L162,351L160,353L160,352L159,352L161,354L160,358L161,359L159,360L160,361L159,364L161,368L159,372L162,375L161,377L162,377L163,377L165,376L163,374L163,373L165,373L166,376L167,376L168,375L168,373L169,371L170,371L171,373L172,371L173,371L175,372L175,373L173,373L172,374L170,374L170,379L171,377L173,377L174,376L177,379L180,379L183,384L183,386L186,386L186,388L189,389L189,391L190,391L190,389L189,388L189,387L192,389L194,389L195,389L194,391L197,393L198,393L196,390L199,391L199,393L200,395L201,397L202,397L204,397L204,393L206,394L207,393L207,395L208,395L209,395L210,393L210,395L211,396L211,397L211,396L212,395L212,394L212,395L214,398L214,399L217,398L217,401L221,405L220,406L219,407L217,406L215,406L214,409L211,407L209,408L208,406L205,407L204,409L204,410L200,409L199,409L198,411L195,411L192,410L189,408L184,407L181,403L178,404L175,399L174,399L167,400L166,403L166,404L165,404L162,403L161,403L161,402L159,397L159,398L160,399L162,398L166,393L165,392L164,392L164,393L163,392L161,390L161,391L160,392L154,390L151,391L152,392L152,393L150,392L150,393L151,396L150,395L148,395L145,394L146,399L145,398L143,401L142,400L144,398L143,398L143,397L142,395L139,396L138,395L135,396L135,395L132,395L131,393L132,396L131,397L126,394L122,393L121,393L118,392L117,394L115,393L114,394L114,398L113,398L112,399L111,398L110,400L105,401L104,403L103,402L100,404L96,404L95,403L95,401L93,401L92,407L93,409L93,410L92,411L89,412L89,411L90,410L90,409L89,409L89,408L87,409L86,406L84,403L87,401L86,399L89,398L89,397L92,395L101,393L102,391L103,392L108,388L109,389L110,388L114,386L116,387L116,385L118,385L117,385L118,384L117,382L116,382L115,385L113,385L111,382L111,380L110,380L109,383L107,382L105,384L105,382L103,382L101,381L99,382L100,379L100,378L100,377L98,377L95,378L96,376L94,375L95,374L97,374L98,373L102,372L102,370L104,369L104,367L104,366L106,367L107,367L108,367L109,366L110,364L109,363L107,362L108,360L107,360L107,359Z"},{"key":"ALIGARH","name":"Aligarh","cx":146.5,"cy":286.6,"area":3399,"d":"M115,265L116,264L117,262L119,264L120,263L122,263L122,262L125,260L126,262L125,264L127,264L132,268L133,268L134,269L134,270L137,269L140,271L143,265L146,267L148,266L148,268L150,267L152,270L151,272L152,272L155,270L157,271L160,268L160,269L162,267L168,267L172,263L175,265L175,269L177,268L179,270L180,269L182,270L185,267L186,267L188,270L190,274L193,272L195,272L194,274L197,275L196,275L198,277L196,278L197,281L194,285L193,288L192,288L190,288L191,289L189,290L188,293L187,294L189,296L188,297L189,299L188,300L186,299L185,299L184,299L182,296L179,295L179,297L175,301L175,305L171,308L166,310L163,314L161,311L160,311L157,309L157,308L156,307L157,306L156,304L155,304L153,303L147,303L147,302L146,301L144,302L143,303L143,304L142,305L144,306L143,307L141,306L141,308L142,309L139,311L140,312L142,314L142,315L142,316L141,316L139,318L140,321L138,322L136,320L135,321L133,321L133,322L131,323L130,323L128,324L126,320L127,319L126,315L120,312L121,311L121,307L122,305L125,305L123,302L123,298L120,296L122,294L118,292L118,289L115,286L112,284L109,285L108,282L107,282L105,286L102,285L99,288L96,287L96,286L97,283L95,283L95,282L97,280L94,276L94,275L92,275L93,273L91,270L100,269L103,266L106,268L108,266L111,269L113,269L114,269L115,268L114,267L115,265Z"},{"key":"AMBEDKAR NAGAR","name":"Ambedkar Nagar","cx":580.1,"cy":446.3,"area":2104,"d":"M562,422L572,427L580,427L585,432L593,431L595,430L596,431L597,431L602,436L613,440L618,447L620,449L624,450L622,453L622,461L620,461L619,460L618,461L616,459L615,458L615,457L614,456L614,455L613,455L610,453L609,454L608,453L609,450L607,449L606,450L606,447L605,447L604,447L604,449L601,450L599,453L602,454L601,456L598,457L600,458L600,460L599,462L601,465L599,468L599,469L598,469L600,471L601,471L601,472L600,473L600,472L599,474L595,471L591,470L589,468L588,467L588,463L586,465L582,462L582,463L581,463L580,464L580,463L579,465L578,464L577,465L574,463L572,463L572,462L569,460L568,461L566,460L563,461L562,460L562,461L560,460L558,458L557,460L556,460L555,459L557,457L555,456L555,453L553,452L553,451L553,450L548,450L547,450L547,449L546,448L544,449L542,448L541,449L540,449L538,447L541,446L542,443L543,443L544,439L545,439L547,437L546,436L547,435L549,429L553,430L553,431L552,432L552,433L553,433L554,433L555,433L556,431L558,433L559,431L561,429L560,428L560,427L562,426L561,424L562,422Z"},{"key":"AMETHI","name":"Amethi","cx":483.4,"cy":460.1,"area":2983,"d":"M456,433L459,428L460,430L464,431L466,430L469,433L472,432L471,435L474,435L474,433L475,431L475,430L474,430L476,428L477,426L476,425L476,423L476,422L476,421L476,420L477,420L480,422L481,424L484,423L486,424L487,427L484,426L484,429L489,428L489,432L489,433L488,433L487,433L487,434L487,435L491,436L491,434L495,433L497,433L498,435L499,433L503,436L503,435L506,434L508,435L507,435L508,437L509,437L510,436L512,437L510,438L512,440L512,441L510,442L509,441L509,443L510,444L510,442L513,443L512,444L511,444L512,446L511,450L506,449L504,454L502,455L500,455L499,455L502,457L503,461L505,461L506,462L508,463L509,465L510,467L512,467L513,468L514,467L516,471L519,472L520,474L522,475L522,479L524,481L522,484L522,485L520,484L519,484L516,484L515,483L515,482L514,483L513,483L514,484L511,483L511,485L507,482L505,483L504,486L501,487L499,486L498,487L497,488L496,486L496,483L492,481L490,482L491,484L488,483L487,479L487,478L485,478L484,476L485,475L481,471L480,475L477,475L474,478L474,480L475,480L477,483L474,485L473,484L473,486L475,487L474,488L477,488L476,491L479,494L477,493L473,495L471,495L471,496L469,496L469,498L468,497L466,498L465,498L465,495L460,493L460,492L457,492L452,489L452,485L455,486L455,482L457,481L456,479L457,478L458,475L458,474L457,472L458,471L457,467L459,467L456,467L456,465L457,464L457,462L457,461L460,460L461,457L459,456L458,455L460,454L459,449L461,446L460,445L457,443L459,443L458,441L459,440L457,438L457,435L456,433Z"},{"key":"AMROHA","name":"Amroha","cx":171.5,"cy":192.9,"area":1975,"d":"M147,164L153,166L153,168L155,167L161,170L163,169L166,170L167,169L168,170L170,170L173,171L175,170L177,171L183,167L187,168L189,166L191,166L190,166L190,167L192,168L192,169L191,170L193,171L190,176L191,177L190,178L192,179L198,179L199,182L201,183L199,184L200,185L200,186L203,187L202,189L200,190L199,190L199,192L199,193L198,193L193,194L192,196L188,195L187,197L186,195L184,196L182,195L181,196L180,195L179,196L180,199L179,200L180,204L179,206L180,208L178,210L179,214L181,214L180,216L182,216L180,220L181,221L179,224L181,225L179,230L177,228L172,233L169,232L168,232L168,231L165,230L164,228L166,227L165,226L161,224L160,223L159,214L160,212L160,209L159,209L159,207L156,203L156,202L156,201L156,200L153,196L152,193L154,192L154,190L151,187L152,186L149,184L151,182L150,180L148,181L147,180L149,178L148,175L147,168L145,166L147,164Z"},{"key":"AURAIYA","name":"Auraiya","cx":279.7,"cy":420.9,"area":1824,"d":"M267,392L269,390L272,392L272,391L276,391L275,392L277,392L278,394L278,395L279,395L281,397L285,398L287,400L289,399L289,398L291,396L293,397L296,396L297,397L297,399L301,402L301,403L302,405L303,405L304,405L306,406L305,408L304,410L303,411L302,411L298,412L302,417L302,419L302,421L299,424L298,426L295,426L294,430L295,430L294,433L295,434L295,437L293,436L292,437L293,439L291,440L291,441L288,443L289,445L287,447L282,452L280,446L279,445L273,446L265,448L262,444L258,445L255,444L259,441L260,440L258,438L259,438L263,436L262,435L258,436L257,433L255,434L254,433L255,432L255,431L259,425L261,425L265,421L263,420L264,419L263,418L267,413L265,408L267,406L266,404L267,402L266,401L267,396L267,394L268,392L267,392Z"},{"key":"AZAMGARH","name":"Azamgarh","cx":617.9,"cy":485.8,"area":3790,"d":"M624,450L628,449L629,448L633,449L640,454L643,454L644,454L651,462L651,460L653,461L656,461L654,467L650,473L651,476L650,478L651,479L646,483L647,485L642,485L642,487L643,487L640,496L644,496L647,497L647,498L647,499L645,498L645,500L644,499L645,500L644,501L642,502L642,505L641,508L643,507L645,509L645,510L644,510L642,510L642,512L640,513L640,516L638,516L638,514L632,516L632,515L630,514L629,515L632,516L632,519L634,521L630,522L629,525L626,527L626,529L623,527L618,527L617,527L619,524L617,524L615,523L616,522L615,523L612,521L611,524L610,524L604,519L605,516L602,514L595,515L595,514L593,513L594,511L591,509L588,508L590,502L586,491L586,488L584,488L585,487L583,486L585,485L583,483L584,481L582,480L581,478L580,478L580,476L580,475L581,475L583,474L582,473L582,468L581,466L582,464L581,463L582,463L582,462L586,465L588,463L588,467L589,468L591,470L595,471L599,474L600,472L600,473L601,472L601,471L600,471L598,469L599,469L599,468L601,465L599,462L600,460L600,458L598,457L601,456L602,454L599,453L601,450L604,449L604,447L605,447L606,447L606,450L607,449L609,450L608,453L609,454L610,453L613,455L614,455L614,456L615,457L615,458L616,459L618,461L619,460L620,461L622,461L622,453L624,450Z"},{"key":"BAGHPAT","name":"Baghpat","cx":75.1,"cy":166.8,"area":1221,"d":"M88,181L86,186L84,186L84,189L85,190L83,191L84,193L83,194L84,196L83,197L80,196L79,193L78,195L77,194L75,195L74,191L72,190L70,191L68,192L67,191L67,189L66,189L66,188L64,187L65,185L68,185L68,182L68,181L67,181L66,180L65,179L65,174L64,170L62,169L61,165L60,164L59,163L60,161L59,158L60,155L59,153L58,150L60,148L59,145L60,144L61,141L65,144L70,143L71,145L72,145L72,144L74,145L76,146L79,147L84,147L88,149L89,149L91,152L94,153L91,153L90,153L90,154L91,155L90,156L90,158L89,158L89,159L88,159L88,160L87,162L87,163L86,163L89,165L88,166L89,167L88,169L89,170L89,171L91,177L89,178L90,179L90,180L88,181Z"},{"key":"BAHRAICH","name":"Bahraich","cx":469.6,"cy":311,"area":4534,"d":"M450,313L450,312L450,311L450,310L450,309L449,305L451,302L449,299L449,298L451,296L450,293L449,291L452,289L450,285L447,284L442,278L439,272L442,268L440,265L436,262L433,256L429,254L430,250L427,249L429,243L430,242L429,241L428,240L427,239L428,236L429,235L432,238L443,241L445,244L445,248L453,258L453,261L452,261L454,263L453,265L459,263L458,263L459,261L458,260L463,261L469,266L468,270L484,280L489,280L493,284L491,286L491,287L490,288L491,290L490,291L488,290L488,293L487,292L487,293L483,291L480,294L480,296L484,297L485,298L484,299L484,301L485,301L484,303L487,305L486,307L489,308L489,311L487,312L487,316L485,317L490,318L488,321L489,323L487,324L490,326L492,324L495,325L496,327L495,328L496,329L494,331L495,332L497,331L498,329L502,331L503,328L505,327L505,330L508,330L509,332L513,332L516,334L516,339L515,339L514,339L512,339L511,340L511,341L512,344L509,346L510,348L509,350L510,350L510,352L507,351L507,350L504,350L502,355L501,356L500,357L498,356L498,354L497,354L496,352L493,350L491,351L488,351L487,353L490,354L490,355L488,358L487,360L486,360L486,363L485,363L484,365L484,368L483,368L482,370L480,369L478,372L477,371L474,375L474,377L472,376L471,378L468,377L468,373L466,372L466,371L465,370L465,368L465,367L464,366L466,365L464,361L464,351L462,350L462,349L462,348L462,346L462,345L461,345L459,344L459,343L456,339L454,336L454,333L453,332L454,329L452,328L452,325L450,325L448,322L448,321L449,318L452,318L451,314L450,313Z"},{"key":"BALLIA","name":"Ballia","cx":715.6,"cy":503.7,"area":2690,"d":"M693,471L694,474L696,477L697,478L702,477L704,478L707,479L711,481L711,480L716,481L722,488L722,492L722,491L724,492L725,491L734,496L739,495L745,498L746,502L750,503L752,502L754,504L756,504L757,506L755,505L756,508L758,509L758,507L765,513L765,515L764,514L763,516L765,518L766,519L762,519L759,518L758,525L756,523L757,520L756,524L753,525L752,523L750,524L749,521L746,521L746,523L744,523L744,519L742,519L743,518L742,518L741,518L741,519L738,518L736,526L735,525L733,525L734,526L733,527L732,527L727,526L725,526L725,522L720,519L720,520L718,520L719,520L719,519L714,521L713,523L714,529L708,531L699,537L699,534L700,535L700,533L700,531L698,529L700,528L701,525L702,524L701,524L701,522L700,521L700,520L702,520L702,519L701,518L701,517L699,515L698,517L698,516L695,516L692,512L692,513L690,512L688,514L689,513L687,510L686,511L682,508L682,506L681,507L681,506L680,506L681,503L684,501L687,501L688,500L687,498L685,498L686,493L684,493L685,492L685,491L684,491L680,490L678,490L675,489L675,486L676,484L676,483L678,481L681,482L682,481L683,481L683,480L684,481L683,480L687,479L688,476L685,473L688,472L688,470L691,470L693,471Z"},{"key":"BALRAMPUR","name":"Balrampur","cx":552.9,"cy":333.4,"area":3066,"d":"M524,342L525,340L524,340L524,338L522,337L523,332L522,332L522,330L521,327L523,326L520,326L521,325L519,323L520,323L522,320L525,318L527,315L526,314L530,310L530,307L529,307L533,301L534,301L536,300L537,295L546,303L552,306L555,310L560,313L566,311L568,312L580,308L582,309L584,308L584,310L585,312L585,314L587,317L587,320L588,323L587,327L588,329L587,330L586,333L586,334L585,335L588,338L589,341L589,342L586,341L585,342L585,341L584,340L584,342L583,341L583,342L581,341L580,342L580,341L580,342L579,341L577,341L577,342L575,340L574,342L572,340L569,346L566,346L564,347L564,349L562,351L563,351L564,351L565,351L566,351L566,352L564,351L563,353L566,353L565,353L564,355L565,355L566,355L566,356L565,358L566,358L567,358L564,360L566,360L566,362L569,362L570,362L570,363L569,363L571,365L566,366L562,363L559,365L559,367L560,369L562,371L561,371L560,371L558,370L558,373L559,373L557,376L555,375L555,377L554,378L553,377L552,379L550,377L548,378L547,374L545,374L545,373L543,373L543,370L540,369L539,367L541,361L543,360L546,362L546,361L545,359L542,357L542,356L535,351L531,349L531,346L528,345L529,343L528,342L527,342L526,343L525,342L524,342Z"},{"key":"BANDA","name":"Banda","cx":381.4,"cy":546.7,"area":3992,"d":"M361,501L366,500L367,500L368,500L381,504L381,505L380,507L380,508L376,508L374,508L373,508L373,509L373,510L378,515L383,514L383,516L381,519L383,520L390,522L397,524L402,524L408,520L410,525L417,523L417,524L418,524L418,529L418,530L419,532L425,529L426,530L427,531L426,534L423,536L425,539L424,540L425,543L423,545L423,546L421,546L421,548L418,547L416,550L414,550L414,551L412,553L412,554L411,554L410,557L408,559L401,562L400,563L400,565L397,567L396,566L394,568L394,573L394,574L395,574L396,575L396,579L394,580L393,582L393,583L394,586L396,587L394,588L396,590L393,591L392,590L393,588L392,588L391,589L391,588L389,587L388,588L386,586L389,584L388,583L388,582L386,583L386,581L385,583L386,584L385,584L385,587L385,588L386,587L387,590L382,587L382,589L380,590L378,589L378,588L377,586L376,586L375,586L374,586L377,588L376,589L377,590L376,592L380,593L381,596L376,596L374,599L372,598L372,596L371,597L370,597L372,596L370,594L372,592L374,593L376,593L374,592L373,590L371,590L371,588L370,590L368,589L367,591L367,589L365,591L364,591L364,592L366,593L364,594L366,595L365,596L363,594L363,595L361,595L360,597L357,595L356,594L354,594L356,592L356,590L358,592L360,591L361,590L362,591L361,590L362,587L364,586L364,584L362,583L362,582L363,581L369,578L367,572L367,571L365,571L362,567L358,566L359,561L358,559L359,558L359,557L359,555L357,554L357,553L356,552L354,552L353,554L351,553L350,554L348,553L347,556L345,557L345,558L341,561L339,559L341,556L342,556L341,556L341,554L343,554L343,553L341,553L340,553L340,552L342,548L347,550L348,545L349,547L350,546L349,544L350,544L350,542L349,542L350,541L348,540L349,538L350,537L351,537L353,534L355,535L357,532L355,530L358,528L359,528L359,527L358,524L358,522L359,521L362,522L359,517L351,512L355,510L356,510L357,509L356,508L357,507L360,507L362,504L361,501Z"},{"key":"BARA BANKI","name":"Bara Banki","cx":454.5,"cy":391.3,"area":3488,"d":"M462,349L462,350L464,351L464,361L466,365L464,366L465,367L465,368L465,370L466,371L466,372L468,373L468,377L471,378L472,376L474,379L476,379L479,381L481,381L482,384L485,385L484,387L488,388L488,389L491,389L491,388L492,388L493,390L491,393L495,397L494,399L491,401L489,401L486,402L485,401L484,403L481,402L480,401L479,402L478,402L477,402L477,405L477,407L475,408L477,409L477,411L480,414L479,416L480,419L477,418L474,420L474,422L476,423L476,425L477,426L476,428L474,430L475,430L475,431L474,433L474,435L471,435L472,432L469,433L466,430L464,431L460,430L459,428L456,433L455,433L454,432L453,433L452,433L451,433L451,432L449,430L448,429L440,426L438,428L439,426L440,425L439,422L443,416L441,410L442,409L443,408L441,407L441,408L440,407L438,408L438,406L439,405L436,405L435,402L432,402L433,398L431,396L432,395L432,394L430,394L429,392L427,391L427,389L429,388L426,388L425,387L426,386L423,385L423,383L422,382L423,381L421,381L420,379L423,377L424,378L427,377L428,375L425,374L425,372L424,370L423,369L422,370L419,370L417,368L416,363L417,364L419,361L420,362L420,359L423,361L426,361L428,361L428,362L429,362L431,360L432,357L434,356L437,357L439,356L440,359L443,360L443,358L444,356L445,357L446,356L445,353L446,352L444,352L445,350L447,351L447,349L450,350L451,347L451,349L453,351L452,353L453,353L453,355L455,356L455,358L457,357L459,356L459,355L458,354L459,353L459,352L460,352L459,351L461,350L460,349L462,349Z"},{"key":"BAREILLY","name":"Bareilly","cx":275.3,"cy":230.4,"area":3799,"d":"M299,188L298,189L299,195L297,198L300,199L300,200L298,203L296,203L294,206L294,208L293,211L295,212L294,214L295,216L298,215L299,216L298,217L301,217L299,220L300,221L303,220L301,223L304,225L303,223L305,223L306,225L308,225L308,226L308,230L309,232L307,233L307,231L306,231L305,236L303,235L300,238L304,240L303,243L300,246L304,249L304,252L302,252L302,251L301,252L302,253L300,255L300,256L299,257L297,258L298,260L296,261L296,263L294,264L296,267L297,267L295,268L296,268L296,271L293,271L291,270L289,273L287,272L287,274L285,273L283,274L284,275L282,277L280,274L281,273L282,271L283,271L282,269L281,266L280,266L278,265L278,264L276,262L275,260L273,261L270,260L268,261L266,261L266,262L265,261L265,260L264,259L259,260L256,258L252,257L251,259L249,258L248,259L247,257L245,257L244,255L245,254L242,251L243,247L242,246L242,244L240,244L240,242L241,239L240,238L239,238L235,237L234,235L232,234L233,233L235,233L235,232L237,232L238,230L240,228L239,227L241,227L242,225L247,224L250,221L250,219L252,218L254,218L255,214L257,212L256,211L257,209L259,208L261,206L262,201L264,200L266,200L268,199L269,198L267,197L268,196L269,197L271,196L270,195L270,193L269,191L273,191L273,188L270,188L274,187L272,186L271,184L274,185L274,183L274,184L275,184L275,185L275,187L277,187L279,187L284,187L287,184L290,186L289,188L290,189L296,187L299,188Z"},{"key":"BASTI","name":"Basti","cx":576.3,"cy":403.8,"area":2532,"d":"M570,376L573,374L577,374L579,372L580,373L585,373L585,374L589,373L592,376L592,380L595,381L596,383L599,381L600,383L601,383L602,383L603,385L603,384L603,385L602,387L604,388L603,391L604,392L605,392L605,393L604,393L601,392L601,391L599,391L597,394L600,394L599,395L598,395L600,398L597,398L597,400L595,401L595,402L596,401L598,403L601,403L601,408L605,407L604,410L606,410L606,411L608,412L610,416L608,417L609,419L606,419L604,421L605,425L603,423L602,426L599,425L598,427L596,426L595,427L595,430L593,431L585,432L580,427L572,427L562,422L562,421L559,423L554,422L554,421L547,414L544,412L540,405L539,405L540,404L541,405L542,403L541,403L539,399L541,396L539,393L542,391L543,391L547,387L551,392L553,391L554,390L558,392L559,392L563,395L566,390L570,388L570,386L572,385L575,385L572,383L571,383L571,380L570,379L571,378L571,377L570,376Z"},{"key":"BHADOHI","name":"Bhadohi","cx":561.2,"cy":559.6,"area":901,"d":"M548,540L549,540L551,543L555,541L556,544L557,542L558,542L559,542L560,544L563,545L561,546L562,547L565,546L566,550L569,550L570,549L569,548L570,548L571,549L572,552L572,553L572,552L573,549L574,549L575,549L575,550L575,551L574,552L574,553L578,554L576,554L576,555L580,554L581,554L583,555L584,556L584,558L583,558L582,559L582,561L584,562L582,567L581,567L580,569L579,569L578,569L577,573L575,573L575,571L572,570L566,572L562,571L561,573L560,573L558,571L554,569L552,570L551,574L550,575L549,574L546,568L545,568L543,568L542,568L539,573L543,575L544,575L544,576L543,577L542,577L538,577L537,577L537,576L536,573L538,567L541,568L542,566L546,564L546,562L547,562L547,561L547,559L547,557L547,555L549,554L550,553L551,552L549,549L546,548L546,545L544,545L544,544L547,544L547,543L546,541L547,541L548,543L548,544L549,543L548,540Z"},{"key":"BIJNOR","name":"Bijnor","cx":176.9,"cy":132.1,"area":4260,"d":"M191,166L189,166L187,168L183,167L177,171L175,170L173,171L170,170L168,170L167,169L166,170L163,169L161,170L155,167L153,168L153,166L147,164L149,162L149,158L152,155L150,151L151,146L149,139L147,137L146,137L146,136L145,135L143,133L143,132L144,130L142,127L142,124L141,123L139,122L140,119L139,117L139,116L141,114L142,113L142,111L142,110L145,108L146,106L148,107L148,106L153,104L156,100L159,100L160,95L165,95L172,89L172,88L175,90L188,96L189,96L189,103L191,105L197,113L198,114L199,114L206,119L207,119L207,120L211,120L216,124L227,127L228,127L229,127L228,128L225,132L223,133L222,135L221,135L220,136L218,135L218,134L216,137L216,139L215,140L215,138L214,138L213,137L211,139L209,139L210,141L209,141L212,143L213,145L212,145L210,145L205,148L206,148L204,151L205,151L203,153L206,151L206,153L202,154L202,158L201,156L200,157L202,160L197,163L198,164L196,166L193,165L192,166L191,166Z"},{"key":"BUDAUN","name":"Budaun","cx":238.3,"cy":270.6,"area":3902,"d":"M232,234L234,235L235,237L239,238L240,238L241,239L240,242L240,244L242,244L242,246L243,247L242,251L245,254L244,255L245,257L247,257L248,259L249,258L251,259L252,257L256,258L259,260L264,259L265,260L265,261L266,262L266,261L268,261L270,260L273,261L275,260L276,262L278,264L278,265L280,266L281,266L282,269L283,271L282,271L281,273L280,274L282,277L282,279L280,279L279,280L278,283L279,282L280,285L280,284L280,286L278,287L277,291L278,291L278,292L280,295L278,295L277,296L275,295L274,297L273,295L272,298L270,298L269,300L268,300L267,305L269,307L266,307L265,308L267,309L267,312L268,314L268,315L263,313L262,312L262,314L257,310L256,311L252,309L253,305L251,303L250,300L247,298L248,297L246,295L244,297L241,295L240,296L235,296L236,294L233,292L231,295L227,295L227,292L224,288L222,288L216,284L214,284L212,283L212,284L208,283L206,279L202,278L203,277L202,277L200,276L198,277L196,275L197,275L194,274L195,272L196,270L194,268L196,265L194,264L198,261L196,259L200,255L200,253L202,250L201,248L203,246L202,245L204,243L207,240L212,239L213,238L212,237L213,236L215,237L217,232L221,231L222,230L222,229L223,229L224,229L225,230L226,229L226,230L229,230L229,231L231,234L232,234Z"},{"key":"BULANDSHAHR","name":"Bulandshahr","cx":141.8,"cy":240.4,"area":3237,"d":"M160,212L159,214L160,223L161,224L165,226L166,227L164,228L165,230L168,231L168,232L169,232L169,234L170,234L169,235L169,236L167,238L166,240L167,241L170,250L174,250L175,254L178,256L178,259L184,263L185,267L182,270L180,269L179,270L177,268L175,269L175,265L172,263L168,267L162,267L160,269L160,268L157,271L155,270L152,272L151,272L152,270L150,267L148,268L148,266L146,267L143,265L140,271L137,269L134,270L134,269L133,268L132,268L127,264L125,264L126,262L125,260L122,262L122,263L120,263L119,264L117,262L116,264L115,265L114,264L115,262L113,261L113,260L115,257L113,256L113,254L112,254L111,249L114,248L114,246L116,245L114,244L114,241L109,239L109,236L110,234L108,233L110,232L108,231L109,232L108,234L106,234L107,230L105,228L111,225L111,222L110,220L111,220L114,221L117,220L117,217L119,217L121,213L125,212L127,209L131,212L132,210L131,208L132,208L134,205L137,203L139,205L141,205L142,206L147,208L148,207L149,209L153,212L155,210L157,212L160,212Z"},{"key":"CHANDAULI","name":"Chandauli","cx":636.1,"cy":581.3,"area":2276,"d":"M628,541L630,540L631,540L635,541L643,547L648,544L650,544L653,548L662,555L661,556L663,560L662,560L662,562L662,564L664,564L662,565L661,564L661,565L659,567L659,566L658,567L658,566L656,570L654,569L653,569L653,571L652,570L651,570L650,574L649,574L649,575L648,574L648,575L645,575L645,577L645,580L646,583L646,585L645,584L643,590L644,591L642,593L642,595L645,596L644,600L646,601L646,606L645,607L646,609L645,610L649,614L649,615L649,618L649,620L648,620L643,621L642,619L642,620L643,621L640,624L640,626L639,626L638,624L637,625L636,624L636,625L633,625L629,626L628,626L627,625L625,622L620,620L621,616L623,615L624,614L622,615L620,613L619,609L619,607L619,606L617,601L617,600L619,599L619,593L617,590L618,590L620,589L624,590L624,586L623,586L625,585L624,583L628,582L628,579L629,579L629,578L627,576L623,577L623,575L619,574L618,572L614,571L617,570L618,570L617,569L615,568L615,566L612,565L613,564L614,563L617,562L625,562L627,560L629,552L625,550L624,549L623,549L624,548L627,545L627,544L628,541Z"},{"key":"CHITRAKOOT","name":"Chitrakoot","cx":430.3,"cy":574.8,"area":2840,"d":"M425,539L426,540L441,545L441,546L441,548L441,549L438,551L437,555L438,555L441,557L446,559L448,562L454,560L459,561L460,562L461,563L459,567L466,569L467,569L472,567L474,566L475,566L476,571L472,572L472,576L474,577L472,577L472,578L474,579L472,581L473,581L470,581L470,583L468,582L469,585L472,586L470,586L470,588L469,589L467,587L462,586L465,585L464,583L461,583L462,584L461,584L460,583L458,582L458,581L457,579L455,579L453,580L454,584L453,585L453,579L449,579L450,580L448,582L448,584L447,586L448,588L448,589L448,591L444,596L443,597L444,599L443,600L444,604L443,604L441,604L443,604L439,601L438,606L437,606L436,608L434,607L434,606L432,604L431,603L432,602L431,602L426,602L425,603L425,602L426,604L425,604L424,603L422,605L421,603L419,605L418,600L414,602L414,603L413,602L410,604L408,604L408,605L405,605L406,604L404,600L407,600L409,598L409,596L407,593L412,590L411,589L412,586L411,584L412,582L413,582L415,580L412,577L411,578L408,577L408,578L408,581L408,582L408,585L407,586L407,584L406,583L405,583L405,582L403,583L402,581L399,583L398,581L395,583L395,584L396,584L397,584L397,587L400,587L400,588L403,588L403,590L398,591L396,589L396,590L394,588L396,587L394,586L393,583L393,582L394,580L396,579L396,575L395,574L394,574L394,573L394,568L396,566L397,567L400,565L400,563L401,562L408,559L410,557L411,554L412,554L412,553L414,551L414,550L416,550L418,547L421,548L421,546L423,546L423,545L425,543L424,540L425,539Z"},{"key":"DEORIA","name":"Deoria","cx":690.4,"cy":445.5,"area":2280,"d":"M671,421L673,421L676,416L677,417L677,418L680,418L680,417L682,417L683,416L684,416L688,414L688,411L690,412L691,410L695,413L697,417L702,419L702,424L707,429L711,432L711,433L707,435L704,434L704,437L703,437L701,437L700,435L697,436L698,437L697,443L705,445L706,443L708,443L709,447L712,448L713,450L715,450L717,450L721,451L723,451L722,455L723,457L722,460L723,463L721,463L722,465L720,463L717,463L717,465L714,466L714,467L708,465L707,466L708,467L709,468L709,470L707,471L707,472L709,474L709,476L711,477L711,480L711,481L707,479L704,478L702,477L697,478L696,477L694,474L693,471L691,467L690,466L685,466L682,462L671,467L672,462L675,460L674,457L673,457L670,459L670,457L672,456L670,457L669,455L670,454L668,454L669,451L667,452L667,448L663,449L665,451L664,451L663,453L662,450L660,450L661,448L658,449L658,448L659,446L657,442L658,442L658,439L658,438L662,438L663,438L663,439L664,436L668,436L669,431L671,430L671,429L671,428L670,425L671,425L671,422L671,421Z"},{"key":"ETAH","name":"Etah","cx":207.9,"cy":330,"area":2209,"d":"M189,306L191,304L190,303L192,302L194,303L197,303L198,306L202,305L204,307L205,306L206,312L208,314L210,318L213,317L217,321L218,320L221,322L221,323L223,323L223,322L224,322L225,324L224,326L230,324L231,325L232,325L232,322L233,321L231,320L232,317L234,316L238,323L242,326L248,325L250,323L250,325L250,324L254,325L255,323L256,326L255,328L260,330L260,332L258,335L259,336L258,337L259,338L259,339L256,341L259,343L259,345L260,348L261,348L260,348L258,349L258,350L259,350L258,350L255,349L253,346L251,345L248,345L248,343L245,342L245,339L241,340L234,339L234,340L233,339L232,340L231,340L231,339L229,339L229,337L228,337L224,335L222,338L219,341L219,343L221,343L219,346L214,348L213,349L211,348L210,350L208,348L207,344L205,344L205,343L203,341L201,340L201,339L203,335L203,333L200,333L197,331L196,334L193,335L192,338L188,336L188,338L187,340L184,340L187,344L186,347L185,348L183,345L181,346L178,345L177,346L174,343L173,343L171,345L170,345L169,344L169,343L168,343L168,344L166,343L165,343L162,342L159,342L159,339L157,339L159,336L160,332L161,330L160,329L163,329L164,330L166,329L167,328L166,327L167,326L168,327L169,326L170,327L170,324L172,323L174,324L175,325L177,324L178,322L179,323L185,319L187,319L187,317L189,314L188,313L189,311L188,310L190,308L189,306Z"},{"key":"ETAWAH","name":"Etawah","cx":243.5,"cy":409.7,"area":2110,"d":"M210,393L211,394L214,390L215,391L217,389L219,390L221,388L222,389L225,388L227,389L227,386L229,388L231,386L232,387L234,387L236,391L241,386L242,386L243,387L244,387L243,385L246,385L251,384L252,384L253,386L253,387L254,388L260,386L263,387L264,387L265,387L265,388L265,389L265,390L266,392L267,392L268,392L267,394L267,396L266,401L267,402L266,404L267,406L265,408L267,413L263,418L264,419L263,420L265,421L261,425L259,425L255,431L255,432L254,433L255,434L257,433L258,436L262,435L263,436L259,438L258,438L260,440L259,441L255,444L254,444L253,446L249,444L248,444L247,444L244,443L244,444L241,444L240,443L241,440L241,438L240,438L239,436L238,436L237,433L235,433L236,432L235,431L234,429L234,428L236,427L234,423L235,420L235,419L233,419L229,421L230,417L226,416L222,417L217,410L214,409L215,406L217,406L219,407L220,406L221,405L217,401L217,398L214,399L214,398L212,395L212,394L212,395L211,396L211,397L211,396L210,395L210,393Z"},{"key":"FAIZABAD","name":"Faizabad","cx":517,"cy":421,"area":2423,"d":"M494,399L498,400L500,399L501,401L507,403L510,407L515,408L518,407L521,405L524,405L526,405L531,402L533,403L535,402L538,405L539,405L540,405L544,412L547,414L554,421L554,422L559,423L562,421L562,422L561,424L562,426L560,427L560,428L561,429L559,431L558,433L556,431L555,433L554,433L553,433L552,433L552,432L553,431L553,430L549,429L547,435L546,436L547,437L545,439L544,439L543,443L542,443L541,446L538,447L536,447L535,447L535,446L531,444L532,443L529,443L530,441L529,441L529,442L526,440L523,440L522,441L521,439L520,439L519,438L518,440L518,438L515,436L512,437L510,436L509,437L508,437L507,435L508,435L506,434L503,435L503,436L499,433L498,435L497,433L495,433L491,434L491,436L487,435L487,434L487,433L488,433L489,433L489,432L489,428L484,429L484,426L487,427L486,424L484,423L481,424L480,422L477,420L476,420L476,421L476,422L476,423L474,422L474,420L477,418L480,419L479,416L480,414L477,411L477,409L475,408L477,407L477,405L477,402L478,402L479,402L480,401L481,402L484,403L485,401L486,402L489,401L491,401L494,399Z"},{"key":"FARRUKHABAD","name":"Farrukhabad","cx":277.9,"cy":339,"area":1997,"d":"M252,309L256,311L257,310L262,314L262,312L263,313L268,315L267,316L268,316L270,317L271,316L275,318L276,317L277,317L279,318L280,320L279,321L281,322L284,321L285,322L286,321L287,322L290,321L292,322L290,319L292,319L294,317L296,318L296,320L297,320L295,324L297,324L296,325L298,327L297,327L296,331L298,332L301,332L300,335L301,334L302,337L304,338L302,339L303,341L300,345L299,345L300,346L300,347L302,348L303,352L303,354L303,355L302,357L300,357L300,358L300,360L303,361L302,362L300,362L298,367L292,365L291,366L287,368L283,363L276,362L274,361L273,361L273,364L272,364L272,363L271,364L269,361L268,362L266,362L266,360L264,359L265,356L264,354L262,355L262,353L260,352L259,351L259,350L258,350L258,349L260,348L261,348L260,348L259,345L259,343L256,341L259,339L259,338L258,337L259,336L258,335L260,332L260,330L255,328L256,326L255,323L251,323L252,321L252,319L250,320L247,317L248,317L247,314L246,312L247,310L250,310L251,310L252,309Z"},{"key":"FATEHPUR","name":"Fatehpur","cx":404.9,"cy":503.9,"area":3758,"d":"M384,466L385,466L385,467L386,468L385,472L387,474L387,475L391,475L390,477L392,480L392,478L392,480L397,483L398,479L400,480L401,482L404,483L405,487L407,489L411,485L416,485L423,482L424,483L429,491L434,494L439,494L443,497L444,505L451,507L455,511L452,515L448,517L446,516L444,521L442,520L441,522L442,524L446,525L443,525L443,533L446,534L448,538L446,542L449,543L448,545L445,545L444,549L444,550L442,549L441,549L441,548L441,546L441,545L426,540L425,539L423,536L426,534L427,531L426,530L425,529L419,532L418,530L418,529L418,524L417,524L417,523L410,525L408,520L402,524L397,524L390,522L383,520L381,519L383,516L383,514L378,515L373,510L373,509L373,508L374,508L376,508L380,508L380,507L381,505L381,504L368,500L367,500L366,500L361,501L358,502L354,498L351,499L351,498L350,495L349,494L352,492L353,486L358,483L359,478L365,475L367,473L369,474L371,471L373,471L374,472L375,470L378,471L379,470L380,467L384,466Z"},{"key":"FIROZABAD","name":"Firozabad","cx":190.1,"cy":365,"area":2187,"d":"M168,344L168,343L169,343L169,344L170,345L171,345L173,343L174,343L177,346L178,345L181,346L183,345L185,348L186,347L187,344L184,340L187,340L188,338L188,336L192,338L193,335L196,334L197,331L200,333L203,333L203,335L201,339L201,340L203,341L205,343L205,344L207,344L208,348L207,348L207,349L208,355L205,356L208,357L212,361L211,363L209,363L209,364L217,369L218,370L217,370L216,369L215,370L215,372L216,372L216,374L213,373L212,374L214,375L213,378L212,379L215,380L213,381L213,382L213,383L214,383L215,383L214,384L214,385L216,387L217,386L216,388L217,389L215,391L214,390L211,394L210,393L209,395L208,395L207,395L207,393L206,394L204,393L204,397L202,397L201,397L200,395L199,393L199,391L196,390L198,393L197,393L194,391L195,389L194,389L192,389L189,387L189,388L190,389L190,391L189,391L189,389L186,388L186,386L183,386L183,384L180,379L177,379L174,376L173,377L171,377L170,379L170,374L172,374L173,373L175,373L175,372L173,371L172,371L171,373L170,371L169,371L168,373L168,375L167,376L166,376L165,373L163,373L163,374L165,376L163,377L162,377L161,377L162,375L159,372L161,368L159,364L160,361L159,360L161,359L160,358L161,354L159,352L160,352L160,353L162,351L164,353L166,353L168,344Z"},{"key":"GAUTAM BUDDHA NAGAR","name":"Gautam Buddha Nagar","cx":98.5,"cy":237.1,"area":1298,"d":"M99,210L98,212L99,213L101,211L104,211L105,212L104,213L107,216L109,217L110,218L110,220L111,222L111,225L105,228L107,230L106,234L108,234L109,232L108,231L110,232L108,233L110,234L109,236L109,239L114,241L114,244L116,245L114,246L114,248L111,249L112,254L113,254L113,256L115,257L113,260L113,261L115,262L114,264L115,265L114,267L115,268L114,269L113,269L111,269L108,266L106,268L103,266L100,269L91,270L91,268L91,267L92,268L93,269L94,266L92,264L94,263L93,262L97,261L98,259L97,259L96,259L94,259L93,259L93,257L96,258L96,257L95,255L98,253L92,252L92,250L93,249L94,246L90,243L93,242L94,240L91,237L92,236L91,234L90,235L90,234L87,233L87,231L84,231L85,229L82,229L81,226L79,226L79,224L74,219L76,216L78,214L81,214L80,213L81,213L82,210L83,212L87,213L89,211L91,212L93,210L95,210L97,212L97,210L98,210L99,210Z"},{"key":"GHAZIABAD","name":"Ghaziabad","cx":90.9,"cy":197.5,"area":838,"d":"M111,200L110,202L109,202L108,201L106,202L104,201L103,202L104,203L101,205L99,205L98,206L97,208L99,210L98,210L97,210L97,212L95,210L93,210L91,212L89,211L87,213L83,212L82,210L81,213L80,213L81,214L78,214L78,213L76,211L77,207L77,205L77,203L74,204L73,204L73,202L72,201L71,201L70,199L68,198L68,197L67,196L68,196L66,195L65,195L65,193L67,193L67,191L68,192L70,191L72,190L74,191L75,195L77,194L78,195L79,193L80,196L83,197L84,196L83,194L84,193L83,191L85,190L84,189L84,186L86,186L88,181L89,181L89,183L93,184L96,185L97,184L99,184L100,185L101,184L102,186L107,185L108,187L110,186L112,188L111,192L113,193L113,195L111,198L110,198L111,200Z"},{"key":"GHAZIPUR","name":"Ghazipur","cx":663.9,"cy":530.3,"area":3036,"d":"M618,527L623,527L626,529L626,527L629,525L630,522L634,521L632,519L632,516L629,515L630,514L632,515L632,516L638,514L638,516L640,516L640,513L642,512L642,510L644,510L645,510L646,511L647,512L648,509L649,509L649,508L652,507L654,508L655,506L657,508L658,505L663,505L668,503L671,504L672,501L673,501L678,505L680,505L680,504L680,505L680,506L681,506L681,507L682,506L682,508L686,511L687,510L689,513L688,514L690,512L692,513L692,512L695,516L698,516L698,517L699,515L701,517L701,518L702,519L702,520L700,520L700,521L701,522L701,524L702,524L701,525L700,528L698,529L700,531L700,533L700,535L699,534L699,537L697,541L694,542L694,544L692,547L690,548L689,548L688,549L691,549L691,550L689,551L687,551L688,552L688,553L687,553L686,554L685,554L684,555L684,556L684,555L683,555L684,554L682,554L681,553L679,556L678,555L677,556L676,556L676,557L677,557L676,558L675,558L675,557L674,557L675,558L673,557L673,561L671,560L671,562L668,562L666,564L666,563L663,563L662,564L662,562L662,560L663,560L661,556L662,555L653,548L650,544L648,544L643,547L635,541L631,540L630,540L628,541L626,541L627,543L624,543L621,541L621,542L623,544L622,544L621,543L620,544L618,540L619,540L618,538L619,537L620,536L620,534L618,533L619,531L618,530L618,527Z"},{"key":"GONDA","name":"Gonda","cx":519.8,"cy":376,"area":3601,"d":"M472,376L474,377L474,375L477,371L478,372L480,369L482,370L483,368L484,368L484,365L485,363L486,363L486,360L487,360L488,358L490,355L490,354L487,353L488,351L491,351L493,350L496,352L497,354L498,354L498,356L500,357L501,356L502,355L504,350L507,350L507,351L510,352L510,350L509,350L510,348L509,346L512,344L511,341L511,340L512,339L514,339L515,339L516,339L517,341L522,341L523,341L524,342L525,342L526,343L527,342L528,342L529,343L528,345L531,346L531,349L535,351L542,356L542,357L545,359L546,361L546,362L543,360L541,361L539,367L540,369L543,370L543,373L545,373L545,374L547,374L548,378L550,377L552,379L553,377L554,378L555,377L555,375L557,376L559,373L558,373L558,370L560,371L561,371L562,371L560,369L563,369L562,368L564,367L564,369L565,371L565,372L566,371L569,373L570,374L570,375L570,376L571,377L571,378L570,379L571,380L571,383L572,383L575,385L572,385L570,386L570,388L566,390L563,395L559,392L558,392L554,390L553,391L551,392L547,387L543,391L542,391L539,393L541,396L539,399L541,403L542,403L541,405L540,404L539,405L538,405L535,402L533,403L531,402L526,405L524,405L521,405L518,407L515,408L510,407L507,403L501,401L500,399L498,400L494,399L495,397L491,393L493,390L492,388L491,388L491,389L488,389L488,388L484,387L485,385L482,384L481,381L479,381L476,379L474,379L472,376Z"},{"key":"GORAKHPUR","name":"Gorakhpur","cx":645.4,"cy":421.1,"area":3035,"d":"M623,374L623,373L624,373L626,373L626,372L626,374L627,373L628,375L633,375L634,378L634,377L635,378L637,376L637,382L640,380L639,378L641,375L643,376L644,375L645,375L646,374L648,376L650,375L648,377L648,379L646,380L646,382L645,382L645,385L642,386L642,388L643,389L644,390L645,390L645,389L653,389L652,390L654,390L656,391L656,393L658,394L659,396L660,396L663,396L663,399L662,399L661,400L665,402L665,403L667,405L668,407L667,410L670,411L669,412L670,414L670,416L671,419L671,420L671,421L671,422L671,425L670,425L671,428L671,429L671,430L669,431L668,436L664,436L663,439L663,438L662,438L658,438L658,439L658,442L657,442L659,446L658,448L658,449L661,448L660,450L662,450L663,453L664,451L665,451L663,449L667,448L667,452L669,451L668,454L670,454L669,455L670,457L672,456L670,457L670,459L673,457L674,457L675,460L672,462L671,467L669,466L670,464L666,464L662,462L661,461L656,461L653,461L651,460L651,462L644,454L643,454L640,454L633,449L629,448L628,449L624,450L620,449L618,447L621,445L621,443L620,441L621,439L627,437L629,439L630,436L631,435L630,434L628,435L626,433L625,431L625,428L622,427L622,425L624,423L624,421L621,421L623,418L620,418L619,416L620,414L622,415L622,414L624,414L624,413L625,412L624,408L623,410L622,409L622,408L621,405L623,404L623,401L624,399L624,398L625,396L626,398L632,397L632,396L631,394L632,395L632,394L631,392L633,391L632,390L631,391L630,391L631,390L630,388L633,387L632,385L632,384L631,383L628,385L628,384L627,383L626,384L626,383L625,384L625,383L625,382L626,380L624,379L626,379L624,378L623,374Z"},{"key":"HAMIRPUR","name":"Hamirpur","cx":316.2,"cy":517,"area":3496,"d":"M325,475L326,475L325,482L328,484L333,483L338,484L339,485L339,486L338,488L337,491L347,496L349,499L350,499L351,498L351,499L354,498L358,502L361,501L362,504L360,507L357,507L356,508L357,509L356,510L355,510L351,512L359,517L362,522L359,521L358,522L358,524L359,527L359,528L358,528L355,530L357,532L355,535L353,534L351,537L350,537L349,538L348,540L350,541L349,542L347,541L346,543L344,542L343,543L344,543L343,543L343,540L339,538L339,539L337,539L336,534L330,534L329,532L329,531L324,529L324,530L325,530L325,532L324,534L320,533L319,535L317,535L314,534L314,532L310,530L309,534L307,535L306,534L305,536L301,534L302,537L300,537L301,538L296,538L297,542L295,543L295,545L293,545L291,544L288,546L287,544L284,545L284,544L283,545L280,545L279,543L274,543L272,542L273,540L273,539L272,537L273,536L274,536L274,535L271,535L269,533L270,531L268,528L269,527L272,528L273,528L271,527L270,526L271,524L269,522L270,521L272,518L270,518L270,516L269,515L271,515L271,514L272,514L272,513L273,511L274,511L276,513L278,513L278,509L281,506L284,507L285,510L287,510L288,506L287,505L284,505L284,502L285,502L288,503L292,502L291,499L293,498L294,498L297,501L299,498L301,501L305,500L306,503L309,505L311,504L311,500L314,503L316,503L317,503L316,497L314,495L315,494L317,494L316,496L317,496L318,494L319,495L320,494L322,495L322,493L322,491L324,491L325,488L323,487L321,489L320,489L321,487L323,487L324,484L322,482L321,481L323,473L324,474L325,475Z"},{"key":"HAPUR","name":"Hapur","cx":130,"cy":202.5,"area":1022,"d":"M152,186L151,187L154,190L154,192L152,193L153,196L156,200L156,201L156,202L156,203L159,207L159,209L160,209L160,212L157,212L155,210L153,212L149,209L148,207L147,208L142,206L141,205L139,205L137,203L134,205L132,208L131,208L132,210L131,212L127,209L125,212L121,213L119,217L117,217L117,220L114,221L111,220L110,220L110,218L109,217L107,216L104,213L105,212L104,211L101,211L99,213L98,212L99,210L97,208L98,206L99,205L101,205L104,203L103,202L104,201L106,202L108,201L109,202L110,202L111,200L114,201L116,199L119,198L119,197L120,195L121,196L125,194L127,195L127,191L128,187L132,188L134,191L135,189L137,190L138,188L141,189L143,186L144,186L146,186L149,186L152,186Z"},{"key":"HARDOI","name":"Hardoi","cx":344,"cy":349.8,"area":5468,"d":"M334,304L334,303L337,302L339,302L340,303L342,302L341,305L344,303L347,304L348,303L351,303L350,304L351,304L351,305L353,304L354,307L356,307L355,310L356,310L357,312L358,313L358,317L357,318L358,321L359,321L358,323L360,329L361,331L362,334L364,334L367,336L366,337L367,339L369,340L369,341L371,342L372,345L373,346L373,347L372,347L373,348L372,349L374,348L375,350L376,350L376,352L378,356L376,358L381,356L383,354L382,355L384,355L385,357L387,356L388,358L390,357L389,359L391,361L394,362L396,360L399,361L401,363L403,363L404,364L405,367L406,368L406,370L405,371L405,373L406,372L407,374L404,373L402,374L401,375L399,374L395,378L390,376L389,377L391,378L388,379L387,381L384,381L384,382L383,382L381,383L380,385L379,384L376,386L375,386L372,387L371,389L371,390L369,391L370,394L368,396L366,392L363,393L361,390L361,388L360,386L357,385L358,382L355,382L353,382L353,383L352,383L351,385L351,388L350,388L349,388L346,389L346,385L343,387L342,386L340,385L339,387L338,387L339,389L337,389L333,393L330,390L330,389L330,388L328,384L327,381L329,379L326,378L323,376L324,375L323,374L324,373L322,370L320,370L319,369L315,369L316,368L311,367L310,367L303,361L300,360L300,358L300,357L302,357L303,355L303,354L303,352L302,348L300,347L300,346L299,345L300,345L303,341L302,339L304,338L304,337L305,337L302,335L303,334L304,331L303,330L304,328L301,326L302,325L302,323L301,323L301,319L300,319L299,318L299,317L300,316L301,315L301,314L303,313L304,309L306,309L307,309L311,315L316,316L316,314L318,314L317,311L320,311L321,310L320,309L324,309L325,307L326,307L329,308L332,306L334,306L336,305L334,305L334,304Z"},{"key":"HATHRAS","name":"Hathras","cx":155.8,"cy":323.1,"area":1623,"d":"M131,323L133,322L133,321L135,321L136,320L138,322L140,321L139,318L141,316L142,316L142,315L142,314L140,312L139,311L142,309L141,308L141,306L143,307L144,306L142,305L143,304L143,303L144,302L146,301L147,302L147,303L153,303L155,304L156,304L157,306L156,307L157,308L157,309L160,311L161,311L163,314L166,310L171,308L175,305L175,301L179,297L179,295L182,296L184,299L185,299L186,303L185,304L189,306L190,308L188,310L189,311L188,313L189,314L187,317L187,319L185,319L179,323L178,322L177,324L175,325L174,324L172,323L170,324L170,327L169,326L168,327L167,326L166,327L167,328L166,329L164,330L163,329L160,329L161,330L160,332L159,336L157,339L159,339L159,342L157,341L157,343L153,346L150,346L148,343L146,345L146,344L145,345L145,346L149,347L147,349L145,348L144,348L144,349L142,351L141,350L141,351L139,350L137,350L135,353L134,353L132,351L132,350L130,349L131,347L131,345L132,344L130,342L132,340L134,340L134,338L133,338L132,338L130,337L134,335L132,333L131,330L128,329L131,326L131,324L131,323Z"},{"key":"JALAUN","name":"Jalaun","cx":271.1,"cy":481,"area":4129,"d":"M247,444L248,444L249,444L253,446L254,444L255,444L258,445L262,444L265,448L273,446L279,445L280,446L282,452L284,454L287,452L288,453L288,455L284,457L284,459L287,462L291,464L295,464L296,466L296,468L302,471L306,471L306,472L307,473L305,476L308,479L313,480L316,478L321,481L322,482L324,484L323,487L321,487L320,489L321,489L323,487L325,488L324,491L322,491L322,493L322,495L320,494L319,495L318,494L317,496L316,496L317,494L315,494L314,495L316,497L317,503L316,503L314,503L311,500L311,504L309,505L306,503L305,500L301,501L299,498L297,501L294,498L293,498L291,499L292,502L288,503L285,502L284,502L284,505L287,505L288,506L287,510L285,510L284,507L281,506L278,509L278,513L276,513L274,511L273,511L272,513L271,513L268,513L265,515L262,513L262,512L263,512L262,510L259,513L257,511L254,513L250,510L247,511L245,509L247,505L245,506L244,505L245,502L244,502L242,502L242,505L241,505L238,505L239,503L238,503L238,501L240,502L240,500L242,501L242,499L232,496L232,497L229,496L229,495L228,495L228,493L231,491L229,490L230,489L230,488L236,482L234,481L232,479L230,477L231,475L235,475L235,473L233,471L234,470L237,470L237,467L234,466L234,465L236,464L238,467L241,467L241,465L239,463L240,463L242,461L243,462L244,458L246,459L246,458L245,457L247,456L248,455L243,453L243,452L244,451L243,449L244,447L246,447L247,444Z"},{"key":"JAUNPUR","name":"Jaunpur","cx":571.6,"cy":517.5,"area":3627,"d":"M558,490L562,491L564,493L565,492L565,491L566,490L565,489L566,487L565,486L561,486L561,484L562,483L558,480L559,477L562,477L563,475L565,476L567,475L571,477L571,476L570,475L571,475L572,471L574,471L574,469L576,472L579,472L577,474L579,473L580,473L581,475L580,475L580,476L580,478L581,478L582,480L584,481L583,483L585,485L583,486L585,487L584,488L586,488L586,491L590,502L588,508L591,509L594,511L593,513L595,514L595,515L602,514L605,516L604,519L610,524L611,524L612,521L615,523L616,522L615,523L617,524L619,524L617,527L618,527L618,530L619,531L618,533L620,534L620,536L619,537L618,538L617,538L616,539L614,536L614,535L612,538L613,538L610,538L607,541L606,540L605,536L600,536L599,535L598,537L596,536L596,538L595,538L592,538L591,540L587,539L585,540L586,543L584,545L587,547L584,548L584,549L585,551L582,552L583,555L581,554L580,554L576,555L576,554L578,554L574,553L574,552L575,551L575,550L575,549L574,549L573,549L572,552L572,553L572,552L571,549L570,548L569,548L570,549L569,550L566,550L565,546L562,547L561,546L563,545L560,544L559,542L558,542L557,542L556,544L555,541L551,543L549,540L548,540L548,539L545,539L542,537L541,537L541,535L538,534L537,536L536,535L535,535L534,533L532,533L529,528L531,528L530,527L532,525L533,524L533,523L533,522L535,522L536,518L535,516L536,515L533,513L535,512L534,509L537,510L538,508L541,508L543,507L544,507L545,505L545,502L549,501L550,500L551,501L552,499L554,500L554,499L554,498L552,497L551,497L551,496L550,495L551,495L552,492L555,493L557,492L558,492L558,491L558,490Z"},{"key":"JHANSI","name":"Jhansi","cx":229.9,"cy":542.6,"area":4526,"d":"M229,496L232,497L232,496L242,499L242,501L240,500L240,502L238,501L238,503L239,503L238,505L241,505L242,505L242,502L244,502L245,502L244,505L245,506L247,505L245,509L247,511L250,510L254,513L257,511L259,513L262,510L263,512L262,512L262,513L265,515L268,513L271,513L272,513L272,514L271,514L271,515L269,515L270,516L270,518L272,518L270,521L269,522L271,524L270,526L271,527L273,528L272,528L269,527L268,528L270,531L269,533L271,535L274,535L274,536L273,536L272,537L273,539L273,540L272,542L271,542L269,545L269,548L266,551L267,554L265,554L263,557L261,562L259,568L261,571L261,576L262,577L263,577L263,578L265,580L265,581L263,583L262,583L261,584L259,583L260,582L259,580L258,584L256,584L255,585L254,582L253,581L251,582L252,584L247,585L246,584L247,583L246,582L246,579L244,578L243,576L239,582L237,582L238,578L237,577L240,574L239,576L240,576L241,573L238,572L238,571L237,571L237,568L236,568L234,568L232,571L235,572L235,576L231,574L229,574L228,575L226,577L225,578L225,579L223,580L222,577L224,574L222,572L223,570L225,571L227,568L229,569L230,569L230,567L233,567L231,564L231,560L228,562L228,561L227,560L226,561L223,560L223,562L222,562L222,563L223,564L223,566L222,567L220,572L217,568L217,565L218,564L217,564L216,566L215,565L216,563L218,564L220,561L220,562L220,559L223,556L226,556L227,555L230,554L231,555L229,557L227,556L225,557L225,558L229,560L231,557L232,558L234,557L232,555L232,552L231,550L230,550L229,552L226,550L229,548L229,546L228,545L229,544L227,542L230,540L229,538L227,540L226,538L224,538L223,539L224,540L224,542L219,543L222,547L220,551L218,550L221,549L219,548L220,548L218,547L217,548L217,547L215,545L213,547L211,545L211,544L210,544L209,548L211,549L212,551L216,550L218,552L211,553L211,555L213,554L212,556L213,557L212,557L213,559L209,560L207,559L208,557L203,556L203,553L204,554L207,551L205,549L205,551L202,550L201,551L201,553L200,554L198,552L196,556L194,555L193,556L195,556L196,557L195,560L193,560L192,559L190,559L192,563L191,565L188,565L187,563L185,566L183,565L181,566L183,569L188,566L189,567L190,566L191,568L195,570L193,574L191,577L183,583L182,584L181,580L183,580L184,579L180,579L180,577L178,577L177,575L179,574L174,571L175,569L173,567L174,566L170,564L173,562L171,559L169,558L169,556L170,556L172,554L172,552L172,551L173,551L174,549L175,549L176,550L178,549L180,546L181,546L180,543L181,542L180,540L181,538L183,536L182,537L184,539L184,537L187,535L196,538L199,535L200,535L199,536L202,537L204,535L208,532L210,533L217,531L217,525L215,523L216,522L212,520L211,517L214,516L217,512L218,512L218,510L217,511L216,510L217,509L220,509L220,511L221,506L222,504L223,504L224,504L225,502L224,500L228,496L229,497L229,496Z"},{"key":"KANNAUJ","name":"Kannauj","cx":299.4,"cy":383.3,"area":1878,"d":"M303,361L310,367L311,367L316,368L315,369L319,369L320,370L322,370L324,373L323,374L324,375L323,376L326,378L329,379L327,381L328,384L330,388L330,389L328,389L327,390L328,391L327,392L325,390L324,391L323,391L323,392L323,393L324,393L323,395L324,397L323,398L325,400L323,401L322,400L319,401L319,403L319,404L316,403L315,405L316,406L314,409L311,408L308,409L306,406L304,405L303,405L302,405L301,403L301,402L297,399L297,397L296,396L293,397L291,396L289,398L289,399L287,400L285,398L281,397L279,395L278,395L278,394L277,392L275,392L276,391L272,391L272,392L269,390L267,392L266,392L265,390L265,389L268,389L271,386L272,379L275,377L276,375L272,375L272,372L271,373L273,370L274,370L271,368L272,365L272,364L273,364L273,361L274,361L276,362L283,363L287,368L291,366L292,365L298,367L300,362L302,362L303,361Z"},{"key":"KANPUR DEHAT","name":"Kanpur Dehat","cx":315,"cy":443.9,"area":2848,"d":"M306,406L308,409L311,408L314,409L316,406L315,405L316,403L319,404L323,406L324,408L323,410L325,412L325,414L327,415L327,416L329,417L329,419L327,420L330,422L331,426L334,426L335,428L337,427L338,429L341,430L341,432L344,432L342,434L346,435L344,436L345,437L343,439L342,438L343,441L341,440L341,441L340,441L342,446L342,448L343,448L342,449L343,450L342,452L343,452L343,454L345,453L346,453L347,454L345,454L346,455L344,456L344,458L342,458L342,456L341,457L341,459L342,461L340,462L338,460L335,461L333,461L332,463L330,463L329,465L330,466L329,470L330,472L331,472L327,474L326,474L325,474L325,475L324,474L323,473L321,481L316,478L313,480L308,479L305,476L307,473L306,472L306,471L302,471L296,468L296,466L295,464L291,464L287,462L284,459L284,457L288,455L288,453L287,452L284,454L282,452L287,447L289,445L288,443L291,441L291,440L293,439L292,437L293,436L295,437L295,434L294,433L295,430L294,430L295,426L298,426L299,424L302,421L302,419L302,417L298,412L302,411L303,411L304,410L305,408L306,406Z"},{"key":"KANPUR NAGAR","name":"Kanpur Nagar","cx":348.5,"cy":449.1,"area":2698,"d":"M330,389L330,390L333,393L336,396L342,400L342,402L340,403L340,408L342,412L344,415L352,418L354,422L356,428L357,432L358,433L364,437L365,439L364,440L366,443L369,446L373,448L378,453L380,457L383,464L383,465L384,466L380,467L379,470L378,471L375,470L374,472L373,471L371,471L369,474L367,473L365,475L359,478L358,483L353,486L352,492L349,494L350,495L351,498L350,499L349,499L347,496L337,491L338,488L339,486L339,485L338,484L333,483L328,484L325,482L326,475L325,475L325,474L326,474L327,474L331,472L330,472L329,470L330,466L329,465L330,463L332,463L333,461L335,461L338,460L340,462L342,461L341,459L341,457L342,456L342,458L344,458L344,456L346,455L345,454L347,454L346,453L345,453L343,454L343,452L342,452L343,450L342,449L343,448L342,448L342,446L340,441L341,441L341,440L343,441L342,438L343,439L345,437L344,436L346,435L342,434L344,432L341,432L341,430L338,429L337,427L335,428L334,426L331,426L330,422L327,420L329,419L329,417L327,416L327,415L325,414L325,412L323,410L324,408L323,406L319,404L319,403L319,401L322,400L323,401L325,400L323,398L324,397L323,395L324,393L323,393L323,392L323,391L324,391L325,390L327,392L328,391L327,390L328,389L330,389Z"},{"key":"KASGANJ","name":"Kasganj","cx":220.1,"cy":302.8,"area":1778,"d":"M198,277L200,276L202,277L203,277L202,278L206,279L208,283L212,284L212,283L214,284L216,284L222,288L224,288L227,292L227,295L231,295L233,292L236,294L235,296L240,296L241,295L244,297L246,295L248,297L247,298L250,300L251,303L253,305L252,309L251,310L250,310L247,310L246,312L247,314L248,317L247,317L250,320L252,319L252,321L251,323L255,323L254,325L250,324L250,325L250,323L248,325L242,326L238,323L234,316L232,317L231,320L233,321L232,322L232,325L231,325L230,324L224,326L225,324L224,322L223,322L223,323L221,323L221,322L218,320L217,321L213,317L210,318L208,314L206,312L205,306L204,307L202,305L198,306L197,303L194,303L192,302L190,303L191,304L189,306L185,304L186,303L185,299L186,299L188,300L189,299L188,297L189,296L187,294L188,293L189,290L191,289L190,288L192,288L193,288L194,285L197,281L196,278L198,277Z"},{"key":"KAUSHAMBI","name":"Kaushambi","cx":462.2,"cy":543.8,"area":1602,"d":"M441,549L442,549L444,550L444,549L445,545L448,545L449,543L446,542L448,538L446,534L443,533L443,525L446,525L442,524L441,522L442,520L444,521L446,516L448,517L452,515L455,511L457,514L460,515L461,516L460,519L458,521L458,523L463,525L467,531L473,531L474,534L476,536L481,533L483,535L484,535L484,541L489,542L488,543L486,543L483,546L484,545L485,547L484,550L485,550L484,552L486,552L485,556L487,557L489,555L490,555L489,559L482,559L475,566L474,566L472,567L467,569L466,569L459,567L461,563L460,562L459,561L454,560L448,562L446,559L441,557L438,555L437,555L438,551L441,549Z"},{"key":"KHERI","name":"Kheri","cx":391.8,"cy":266,"area":7038,"d":"M363,244L365,242L362,234L358,230L360,227L366,229L367,227L370,227L371,224L371,223L366,218L366,216L366,215L364,215L361,212L359,212L360,208L364,212L368,211L372,213L373,217L374,217L378,220L379,218L378,218L376,208L381,206L384,207L384,209L385,209L384,210L386,210L386,211L389,211L390,212L392,211L393,215L394,215L394,217L396,219L397,218L398,219L398,218L401,219L401,221L403,221L403,223L406,224L410,227L410,225L413,225L414,226L414,228L415,230L415,229L417,230L418,229L417,230L418,231L419,231L421,231L420,232L421,233L421,232L423,231L425,231L425,233L426,232L426,234L425,235L426,237L426,235L428,236L427,239L428,240L429,241L430,242L429,243L427,249L430,250L429,254L433,256L436,262L440,265L442,268L439,272L442,278L447,284L450,285L452,289L449,291L450,293L451,296L449,298L449,299L451,302L449,305L450,309L450,310L450,311L450,312L450,313L449,313L447,313L447,312L448,311L449,311L447,309L446,307L444,309L441,308L441,305L444,305L445,304L440,302L437,302L436,299L434,301L433,301L431,298L430,297L429,299L422,297L423,293L424,292L421,291L420,290L421,289L420,289L419,289L418,292L417,292L417,294L416,295L414,296L413,295L410,297L409,297L408,300L407,301L403,298L402,299L401,298L401,299L399,299L399,300L392,297L391,298L389,296L386,305L383,305L382,305L381,303L380,303L380,300L378,299L375,303L373,303L373,305L371,303L371,305L368,306L364,310L361,310L359,312L358,313L357,312L356,310L355,310L356,307L354,307L353,304L351,305L351,304L350,304L351,303L348,303L347,304L344,303L341,305L342,302L340,303L339,302L337,302L334,303L334,304L333,299L334,298L332,296L334,295L334,294L334,293L332,289L332,287L333,287L334,285L336,285L336,286L338,286L338,283L340,282L341,279L342,278L344,275L346,276L350,272L351,272L353,269L352,268L351,264L353,261L354,262L357,262L358,258L357,257L358,254L358,249L363,244Z"},{"key":"KUSHINAGAR","name":"Kushinagar","cx":699.6,"cy":399.4,"area":2590,"d":"M663,396L664,396L664,393L665,392L667,392L667,394L669,394L669,392L671,392L671,389L676,390L676,388L680,390L681,386L683,385L684,384L682,384L682,383L683,381L681,381L680,379L684,379L684,377L682,377L684,375L685,373L687,373L688,368L689,366L685,367L688,365L687,362L689,364L690,362L689,360L688,361L687,359L688,358L689,359L692,358L691,355L693,354L694,354L695,355L697,356L697,357L698,359L703,361L703,363L705,364L705,365L705,366L702,370L701,375L703,376L707,374L709,374L707,377L706,377L711,380L709,384L711,386L710,387L711,389L709,391L710,391L710,392L712,393L711,395L712,397L715,398L716,395L717,397L720,397L719,400L722,402L723,402L724,400L727,398L729,400L730,401L730,402L729,404L730,405L728,411L729,413L730,413L733,411L735,411L737,418L745,420L745,423L745,424L742,426L735,425L734,427L732,427L725,424L721,424L721,423L716,424L714,423L714,427L711,432L707,429L702,424L702,419L697,417L695,413L691,410L690,412L688,411L688,414L684,416L683,416L682,417L680,417L680,418L677,418L677,417L676,416L673,421L671,421L671,420L671,419L670,416L670,414L669,412L670,411L667,410L668,407L667,405L665,403L665,402L661,400L662,399L663,399L663,396Z"},{"key":"LALITPUR","name":"Lalitpur","cx":193.3,"cy":633,"area":4504,"d":"M182,584L183,583L191,577L193,574L194,573L197,581L197,586L199,587L200,587L200,588L201,589L202,591L202,592L200,601L203,603L204,607L213,611L215,616L213,619L214,628L210,633L211,639L214,640L216,638L219,638L220,636L221,637L222,635L224,634L227,642L230,644L229,646L230,649L232,650L229,652L228,651L229,650L227,650L226,654L229,654L230,656L233,656L234,658L232,663L232,666L226,671L227,674L224,676L224,679L222,680L220,680L218,682L217,680L216,683L215,683L214,682L212,675L211,678L210,676L209,677L207,678L203,677L203,674L201,672L199,673L199,671L200,670L197,669L196,665L190,663L189,661L188,661L187,662L185,665L185,666L182,669L181,672L180,672L179,673L177,674L174,671L173,670L171,668L175,663L175,662L173,661L172,660L166,655L165,655L166,655L165,654L166,652L163,651L163,648L162,647L162,646L162,645L165,644L167,637L165,634L166,632L163,627L162,623L162,621L159,614L158,613L157,613L156,610L157,610L160,608L161,605L168,600L169,599L172,596L173,595L172,589L172,587L175,586L176,586L179,583L182,584Z"},{"key":"LUCKNOW","name":"Lucknow","cx":414.1,"cy":401.3,"area":2283,"d":"M407,374L410,371L413,371L414,369L417,368L419,370L422,370L423,369L424,370L425,372L425,374L428,375L427,377L424,378L423,377L420,379L421,381L423,381L422,382L423,383L423,385L426,386L425,387L426,388L429,388L427,389L427,391L429,392L430,394L432,394L432,395L431,396L433,398L432,402L435,402L436,405L439,405L438,406L438,408L440,407L441,408L441,407L443,408L442,409L441,410L443,416L439,422L440,425L439,426L438,428L436,428L435,431L432,431L432,433L428,437L427,437L427,436L426,435L425,435L423,434L421,432L420,432L421,432L417,430L418,430L417,430L416,428L415,428L414,427L414,428L413,427L413,425L411,425L412,424L408,420L404,422L403,420L401,420L401,418L400,418L398,421L396,420L396,418L394,418L397,416L395,414L395,412L394,410L398,411L399,407L397,406L393,399L388,398L389,395L387,394L386,391L385,391L384,393L382,391L383,389L385,389L385,386L383,385L381,383L383,382L384,382L384,381L387,381L388,379L391,378L389,377L390,376L395,378L399,374L401,375L402,374L404,373L407,374Z"},{"key":"MAHOBA","name":"Mahoba","cx":303.8,"cy":557.6,"area":2860,"d":"M270,581L269,583L270,584L271,587L273,589L273,590L275,590L274,592L272,593L269,591L268,592L268,589L269,590L270,590L270,587L270,586L268,584L269,581L270,581ZM268,578L268,577L270,577L269,578L268,578ZM263,577L262,577L263,575L263,577ZM261,571L259,568L260,569L261,569L262,566L264,569L266,568L268,569L267,572L266,572L268,574L266,576L266,573L263,572L261,571ZM261,562L263,557L265,554L267,554L266,551L269,548L269,545L271,542L272,542L274,543L279,543L280,545L283,545L284,544L284,545L287,544L288,546L291,544L293,545L295,545L295,543L297,542L296,538L301,538L300,537L302,537L301,534L305,536L306,534L307,535L309,534L310,530L314,532L314,534L317,535L319,535L320,533L324,534L325,532L325,530L324,530L324,529L329,531L329,532L330,534L336,534L337,539L339,539L339,538L343,540L343,543L344,543L343,543L344,542L346,543L347,541L349,542L350,542L350,544L349,544L350,546L349,547L348,545L347,550L342,548L340,552L340,553L341,553L343,553L343,554L341,554L341,556L342,556L341,556L339,559L337,559L336,561L332,560L332,561L331,562L331,565L329,566L329,568L324,568L321,572L320,570L320,571L317,570L315,572L316,574L315,576L317,578L316,581L318,581L315,583L315,585L316,586L314,586L305,582L302,583L299,582L298,584L293,582L291,583L292,580L291,581L288,578L283,583L284,586L282,586L281,588L278,587L280,583L276,586L275,584L273,585L271,581L271,578L273,577L273,575L276,575L277,574L275,573L278,568L281,568L279,566L276,570L273,569L273,567L269,566L270,568L269,569L268,568L268,566L266,566L268,562L263,561L262,562L261,562Z"},{"key":"MAHRAJGANJ","name":"Mahrajganj","cx":661.7,"cy":363.4,"area":2680,"d":"M626,373L625,372L624,370L623,368L626,367L627,369L628,368L627,361L631,361L633,359L632,357L635,355L635,353L637,351L637,350L638,349L639,349L644,349L648,345L648,343L650,341L648,339L650,336L648,335L649,334L670,335L690,346L693,348L693,349L691,351L693,352L694,352L697,350L699,351L700,352L699,353L699,354L698,355L697,356L695,355L694,354L693,354L691,355L692,358L689,359L688,358L687,359L688,361L689,360L690,362L689,364L687,362L688,365L685,367L689,366L688,368L687,373L685,373L684,375L682,377L684,377L684,379L680,379L681,381L683,381L682,383L682,384L684,384L683,385L681,386L680,390L676,388L676,390L671,389L671,392L669,392L669,394L667,394L667,392L665,392L664,393L664,396L663,396L660,396L659,396L658,394L656,393L656,391L654,390L652,390L653,389L645,389L645,390L644,390L643,389L642,388L642,386L645,385L645,382L646,382L646,380L648,379L648,377L650,375L648,376L646,374L645,375L644,375L643,376L641,375L639,378L640,380L637,382L637,376L635,378L634,377L634,378L633,375L628,375L627,373L626,374L626,372L626,373Z"},{"key":"MAINPURI","name":"Mainpuri","cx":239.4,"cy":365.3,"area":2504,"d":"M208,348L210,350L211,348L213,349L214,348L219,346L221,343L219,343L219,341L222,338L224,335L228,337L229,337L229,339L231,339L231,340L232,340L233,339L234,340L234,339L241,340L245,339L245,342L248,343L248,345L251,345L253,346L255,349L258,350L259,350L259,351L260,352L262,353L262,355L264,354L265,356L264,359L266,360L266,362L268,362L269,361L271,364L272,363L272,364L272,365L271,368L274,370L273,370L271,373L272,372L272,375L276,375L275,377L272,379L271,386L268,389L265,389L265,388L265,387L264,387L263,387L260,386L254,388L253,387L253,386L252,384L251,384L246,385L243,385L244,387L243,387L242,386L241,386L236,391L234,387L232,387L231,386L229,388L227,386L227,389L225,388L222,389L221,388L219,390L217,389L216,388L217,386L216,387L214,385L214,384L215,383L214,383L213,383L213,382L213,381L215,380L212,379L213,378L214,375L212,374L213,373L216,374L216,372L215,372L215,370L216,369L217,370L218,370L217,369L209,364L209,363L211,363L212,361L208,357L205,356L208,355L207,349L207,348L208,348Z"},{"key":"MATHURA","name":"Mathura","cx":105.1,"cy":321.4,"area":3059,"d":"M96,287L99,288L102,285L105,286L107,282L108,282L109,285L112,284L115,286L118,289L118,292L122,294L120,296L123,298L123,302L125,305L122,305L121,307L121,311L120,312L126,315L127,319L126,320L128,324L130,323L131,323L131,324L131,326L128,329L131,330L132,333L134,335L130,337L132,338L133,338L134,338L134,340L132,340L130,342L132,344L131,345L131,347L130,349L132,350L132,351L134,353L135,353L137,350L139,350L139,351L139,354L137,356L137,354L136,354L134,356L134,357L135,359L133,360L131,358L132,355L129,353L127,354L128,356L129,356L128,358L126,357L126,353L123,356L123,357L121,357L120,360L118,359L116,359L112,358L111,359L107,359L106,358L106,357L104,357L104,354L102,353L105,352L105,349L101,351L98,349L97,348L96,347L94,345L91,345L88,343L87,341L86,340L87,336L84,334L84,332L83,330L78,329L79,327L78,326L78,324L80,322L78,321L78,322L76,320L79,316L78,310L75,309L75,308L76,307L75,305L75,301L73,300L74,297L77,296L78,296L78,295L79,294L80,294L85,294L86,294L85,292L86,291L86,290L86,291L89,292L90,291L91,290L91,286L92,285L93,287L95,286L96,287Z"},{"key":"MAU","name":"Mau","cx":664.7,"cy":485.4,"area":1560,"d":"M656,461L661,461L662,462L666,464L670,464L669,466L671,467L682,462L685,466L690,466L691,467L693,471L691,470L688,470L688,472L685,473L688,476L687,479L683,480L684,481L683,480L683,481L682,481L681,482L678,481L676,483L676,484L675,486L675,489L678,490L680,490L684,491L685,491L685,492L684,493L686,493L685,498L687,498L688,500L687,501L684,501L681,503L680,506L680,505L680,504L680,505L678,505L673,501L672,501L671,504L668,503L663,505L658,505L657,508L655,506L654,508L652,507L649,508L649,509L648,509L647,512L646,511L645,510L644,510L645,510L645,509L643,507L641,508L642,505L642,502L644,501L645,500L644,499L645,500L645,498L647,499L647,498L647,497L644,496L640,496L643,487L642,487L642,485L647,485L646,483L651,479L650,478L651,476L650,473L654,467L656,461Z"},{"key":"MEERUT","name":"Meerut","cx":119.8,"cy":169.2,"area":2403,"d":"M147,164L145,166L147,168L148,175L149,178L147,180L148,181L150,180L151,182L149,184L152,186L149,186L146,186L144,186L143,186L141,189L138,188L137,190L135,189L134,191L132,188L128,187L127,191L127,195L125,194L121,196L120,195L119,197L119,198L116,199L114,201L111,200L110,198L111,198L113,195L113,193L111,192L112,188L110,186L108,187L107,185L102,186L101,184L100,185L99,184L97,184L96,185L93,184L89,183L89,181L88,181L90,180L90,179L89,178L91,177L89,171L89,170L88,169L89,167L88,166L89,165L86,163L87,163L87,162L88,160L88,159L89,159L89,158L90,158L90,156L91,155L90,154L90,153L91,153L94,153L94,151L99,148L101,145L104,146L105,149L107,149L108,146L109,146L111,149L116,149L119,152L119,153L121,153L122,151L126,151L127,149L130,151L131,150L133,150L134,148L139,148L139,146L149,147L151,146L150,151L152,155L149,158L149,162L147,164Z"},{"key":"MIRZAPUR","name":"Mirzapur","cx":574.7,"cy":597.9,"area":3949,"d":"M526,616L525,614L529,613L528,612L526,612L528,611L528,610L529,611L532,608L533,608L535,606L536,605L537,603L539,604L540,601L541,602L546,595L546,592L545,591L547,589L548,589L548,587L546,585L546,580L544,580L543,580L543,577L544,576L544,575L543,575L539,573L542,568L543,568L545,568L546,568L549,574L550,575L551,574L552,570L554,569L558,571L560,573L561,573L562,571L566,572L572,570L575,571L575,573L577,573L578,569L579,569L580,569L580,570L581,570L582,569L585,569L585,570L587,570L588,571L589,568L590,568L591,568L591,569L591,570L591,572L592,572L591,570L595,570L594,570L594,571L594,572L593,573L594,575L591,575L593,576L592,578L593,578L594,576L597,579L599,579L599,575L600,575L602,574L603,576L606,574L612,575L613,574L614,571L618,572L619,574L623,575L623,577L627,576L629,578L629,579L628,579L628,582L624,583L625,585L623,586L624,586L624,590L620,589L618,590L617,590L619,593L619,599L617,600L617,601L616,601L616,603L613,605L612,607L610,607L610,610L607,612L607,614L605,613L605,612L604,612L603,613L604,613L603,614L593,612L588,616L586,616L584,615L583,617L579,620L576,619L577,616L575,617L574,616L572,615L571,616L569,617L569,624L568,625L568,626L568,627L569,629L567,631L560,631L560,629L558,628L556,630L557,633L556,636L557,639L552,639L549,637L548,638L546,638L545,638L546,633L546,632L544,632L543,630L542,630L543,631L542,632L541,631L540,632L539,630L541,629L541,621L541,624L539,622L539,623L538,622L537,623L538,626L538,625L534,625L537,622L536,620L538,620L537,620L538,618L535,618L537,616L533,618L534,618L533,619L530,618L530,619L528,619L527,617L527,616L526,616Z"},{"key":"MORADABAD","name":"Moradabad","cx":214.6,"cy":183.7,"area":2082,"d":"M199,193L199,192L199,190L200,190L202,189L203,187L200,186L200,185L199,184L201,183L199,182L198,179L192,179L190,178L191,177L190,176L193,171L191,170L192,169L192,168L190,167L190,166L191,166L192,166L193,165L196,166L198,164L197,163L202,160L200,157L201,156L202,158L202,154L206,153L206,151L203,153L205,151L204,151L206,148L205,148L210,145L212,145L216,147L216,148L217,148L218,148L219,147L220,148L221,147L221,148L223,149L224,151L223,151L226,154L225,155L227,159L226,160L228,160L228,159L230,160L232,159L233,160L232,160L232,161L230,165L230,166L229,165L229,167L228,167L229,168L228,168L228,171L225,173L228,175L227,177L229,179L228,180L227,180L227,184L229,185L228,187L232,189L231,190L232,191L234,192L233,193L234,195L232,196L235,198L232,200L231,205L225,206L223,205L224,203L223,202L223,205L221,207L222,208L221,209L225,212L225,214L228,215L227,217L229,217L229,219L231,221L230,222L229,223L231,225L228,229L229,230L226,230L226,229L225,230L224,229L223,229L221,227L218,227L218,226L216,222L217,221L216,220L216,219L215,219L212,218L213,214L212,214L213,210L211,211L209,210L209,211L206,213L206,211L203,211L201,209L202,208L201,208L203,205L203,200L204,200L204,198L205,198L201,193L201,194L200,194L199,193Z"},{"key":"MUZAFFARNAGAR","name":"Muzaffarnagar","cx":114.5,"cy":128.9,"area":2560,"d":"M92,106L93,107L96,107L97,105L104,107L107,110L108,113L111,107L113,108L114,107L116,108L119,105L120,106L123,102L125,102L127,100L128,100L129,99L132,99L133,97L135,98L136,98L135,99L137,102L137,104L139,105L138,108L135,108L134,109L137,111L140,110L142,111L142,113L141,114L139,116L139,117L140,119L139,122L141,123L142,124L142,127L144,130L143,132L143,133L145,135L146,136L146,137L147,137L149,139L151,146L149,147L139,146L139,148L134,148L133,150L131,150L130,151L127,149L126,151L122,151L121,153L119,153L119,152L116,149L111,149L109,146L108,146L107,149L105,149L104,146L101,145L99,148L94,151L94,153L91,152L89,149L88,149L84,147L79,147L76,146L74,145L72,144L72,142L73,142L73,141L75,140L75,136L78,138L81,136L82,134L84,134L86,132L87,128L90,125L89,125L88,123L90,119L89,118L90,116L91,116L91,113L92,113L92,112L91,112L93,109L92,107L92,106Z"},{"key":"PILIBHIT","name":"Pilibhit","cx":328.4,"cy":222.6,"area":3452,"d":"M301,252L302,251L302,252L304,252L304,249L300,246L303,243L304,240L300,238L303,235L305,236L306,231L307,231L307,233L309,232L308,230L308,226L308,225L306,225L305,223L303,223L304,225L301,223L303,220L300,221L299,220L301,217L298,217L299,216L298,215L295,216L294,214L295,212L293,211L294,208L294,206L296,203L298,203L300,200L300,199L297,198L299,195L298,189L299,188L301,190L303,188L305,188L305,187L308,187L310,185L311,185L312,185L313,187L314,186L315,188L314,189L313,188L313,190L312,190L313,191L312,193L312,192L311,194L315,194L314,192L316,190L317,191L318,190L319,192L321,192L321,194L317,193L317,194L320,196L323,195L322,197L323,198L323,199L325,202L332,200L335,196L335,194L334,192L335,190L336,192L340,191L349,199L352,199L354,200L353,202L355,204L357,203L359,205L360,208L359,212L361,212L364,215L366,215L366,216L366,218L371,223L371,224L370,227L367,227L366,229L360,227L358,230L362,234L365,242L363,244L359,244L359,242L356,244L356,241L352,241L354,243L353,244L354,245L354,246L350,247L350,245L349,244L346,245L346,244L345,244L343,246L343,245L343,242L341,243L339,242L338,244L337,240L336,240L335,242L333,240L330,239L329,240L328,240L326,246L327,249L327,256L328,258L327,259L327,260L328,262L327,268L326,268L323,266L322,266L321,267L319,267L319,264L321,265L320,264L321,263L320,262L321,261L318,260L318,258L315,257L316,256L315,254L313,254L313,256L313,257L314,258L312,260L312,261L310,262L306,259L304,259L305,258L303,258L303,257L305,255L302,254L301,252Z"},{"key":"PRATAPGARH","name":"Pratapgarh","cx":501.2,"cy":504.1,"area":3348,"d":"M522,485L523,485L527,483L527,482L527,483L529,485L532,485L535,486L536,489L537,488L540,485L543,486L547,486L547,487L550,489L549,490L550,490L551,490L553,487L554,487L554,488L555,489L558,490L558,491L558,492L557,492L555,493L552,492L551,495L550,495L551,496L551,497L552,497L554,498L554,499L554,500L552,499L551,501L550,500L549,501L545,502L545,505L544,507L543,507L541,508L538,508L537,510L534,509L535,512L533,513L536,515L535,516L536,518L535,522L533,522L533,523L533,524L532,525L529,524L529,527L528,527L526,527L523,527L523,524L519,523L522,522L519,518L517,518L516,517L516,518L512,518L511,517L509,521L507,521L503,519L500,520L501,518L498,517L494,519L494,521L493,522L494,523L494,526L491,525L488,526L491,527L492,529L491,531L488,529L485,532L482,529L483,528L483,526L480,527L479,527L480,528L481,528L481,529L481,530L480,532L481,533L476,536L474,534L473,531L467,531L463,525L458,523L458,521L460,519L461,516L460,515L457,514L455,511L456,508L455,507L454,507L454,506L454,504L458,505L458,503L457,502L458,502L460,503L462,502L463,499L465,499L465,497L465,498L466,498L468,497L469,498L469,496L471,496L471,495L473,495L477,493L479,494L476,491L477,488L474,488L475,487L473,486L473,484L474,485L477,483L475,480L474,480L474,478L477,475L480,475L481,471L485,475L484,476L485,478L487,478L487,479L488,483L491,484L490,482L492,481L496,483L496,486L497,488L498,487L499,486L501,487L504,486L505,483L507,482L511,485L511,483L514,484L513,483L514,483L515,482L515,483L516,484L519,484L520,484L522,485Z"},{"key":"PRAYAGRAJ","name":"Prayagraj","cx":513.7,"cy":564.4,"area":4902,"d":"M532,525L530,527L531,528L529,528L532,533L534,533L535,535L536,535L537,536L538,534L541,535L541,537L542,537L545,539L548,539L548,540L549,543L548,544L548,543L547,541L546,541L547,543L547,544L544,544L544,545L546,545L546,548L549,549L551,552L550,553L549,554L547,555L547,557L547,559L547,561L547,562L546,562L546,564L542,566L541,568L538,567L536,573L537,576L537,577L538,577L542,577L543,577L543,580L544,580L546,580L546,585L548,587L548,589L547,589L545,591L546,592L546,595L541,602L540,601L539,604L537,603L536,605L535,606L533,608L532,608L529,611L528,610L528,611L526,612L528,612L529,613L525,614L526,616L519,613L515,614L514,615L512,613L511,610L508,608L510,604L508,599L508,597L509,596L508,596L508,595L508,596L507,597L507,598L502,595L498,596L492,591L490,593L488,592L488,591L486,590L486,589L484,590L481,591L481,590L480,589L484,586L482,584L480,586L479,583L482,582L482,579L481,579L479,579L479,577L477,576L475,577L474,577L472,576L472,572L476,571L475,566L482,559L489,559L490,555L489,555L487,557L485,556L486,552L484,552L485,550L484,550L485,547L484,545L483,546L486,543L488,543L489,542L484,541L484,535L483,535L481,533L480,532L481,530L481,529L481,528L480,528L479,527L480,527L483,526L483,528L482,529L485,532L488,529L491,531L492,529L491,527L488,526L491,525L494,526L494,523L493,522L494,521L494,519L498,517L501,518L500,520L503,519L507,521L509,521L511,517L512,518L516,518L516,517L517,518L519,518L522,522L519,523L523,524L523,527L526,527L528,527L529,527L529,524L532,525Z"},{"key":"RAE BARELI","name":"Rae Bareli","cx":435.7,"cy":466.6,"area":2948,"d":"M438,428L440,426L448,429L449,430L451,432L451,433L452,433L453,433L454,432L455,433L456,433L457,435L457,438L459,440L458,441L459,443L457,443L460,445L461,446L459,449L460,454L458,455L459,456L461,457L460,460L457,461L457,462L457,464L456,465L456,467L459,467L457,467L458,471L457,472L458,474L458,475L457,478L456,479L457,481L455,482L455,486L452,485L452,489L457,492L460,492L460,493L465,495L465,498L465,497L465,499L463,499L462,502L460,503L458,502L457,502L458,503L458,505L454,504L454,506L454,507L455,507L456,508L455,511L451,507L444,505L443,497L439,494L434,494L429,491L424,483L423,482L416,485L411,485L407,489L405,487L404,483L401,482L400,480L398,479L397,483L392,480L392,478L395,478L393,475L394,474L398,472L400,471L401,471L402,470L401,469L401,468L406,469L406,466L409,465L411,462L412,459L411,458L411,456L408,455L407,454L408,451L410,451L410,453L413,453L413,454L415,453L416,454L417,453L418,454L418,458L423,457L423,453L428,451L426,450L426,449L425,447L426,447L424,446L424,445L421,441L422,439L422,441L423,440L423,438L423,437L424,437L423,436L424,435L423,434L425,435L426,435L427,436L427,437L428,437L432,433L432,431L435,431L436,428L438,428Z"},{"key":"RAMPUR","name":"Rampur","cx":245.5,"cy":192.9,"area":2178,"d":"M274,184L274,183L274,185L271,184L272,186L274,187L270,188L273,188L273,191L269,191L270,193L270,195L271,196L269,197L268,196L267,197L269,198L268,199L266,200L264,200L262,201L261,206L259,208L257,209L256,211L257,212L255,214L254,218L252,218L250,219L250,221L247,224L242,225L241,227L239,227L240,228L238,230L237,232L235,232L235,233L233,233L232,234L231,234L229,231L229,230L228,229L231,225L229,223L230,222L231,221L229,219L229,217L227,217L228,215L225,214L225,212L221,209L222,208L221,207L223,205L223,202L224,203L223,205L225,206L231,205L232,200L235,198L232,196L234,195L233,193L234,192L232,191L231,190L232,189L228,187L229,185L227,184L227,180L228,180L229,179L227,177L228,175L225,173L228,171L228,168L229,168L228,167L229,167L229,165L230,166L230,165L232,161L232,160L233,160L232,159L233,158L235,161L237,161L238,159L236,159L236,157L238,158L238,156L237,156L238,155L245,159L246,159L249,161L248,166L251,168L250,170L251,172L255,170L258,172L259,174L264,176L264,175L269,176L269,175L270,174L271,178L273,178L275,182L274,184Z"},{"key":"SAHARANPUR","name":"Saharanpur","cx":97.5,"cy":72.1,"area":3476,"d":"M123,102L120,106L119,105L116,108L114,107L113,108L111,107L108,113L107,110L104,107L97,105L96,107L93,107L92,106L92,103L90,103L89,102L87,102L87,104L85,103L83,104L80,104L78,105L74,102L73,101L72,103L67,99L65,101L60,100L61,99L59,97L59,96L59,95L57,93L57,92L58,92L60,91L62,88L63,83L65,81L64,77L67,74L67,73L69,69L72,67L72,63L75,61L78,61L82,57L85,57L86,56L84,55L86,53L86,50L89,50L91,48L96,40L97,38L101,34L101,32L103,28L101,27L100,25L101,25L102,24L105,24L108,25L110,26L110,27L111,27L114,32L126,38L130,39L135,42L137,41L137,42L133,45L132,48L127,55L125,56L124,58L122,57L119,62L120,65L118,66L115,72L117,72L115,74L117,76L114,79L113,80L114,81L114,82L116,83L116,85L118,86L117,87L119,89L120,92L119,94L120,95L119,97L122,99L121,100L123,102Z"},{"key":"SAMBHAL","name":"Sambhal","cx":192.3,"cy":230.5,"area":2230,"d":"M169,232L172,233L177,228L179,230L181,225L179,224L181,221L180,220L182,216L180,216L181,214L179,214L178,210L180,208L179,206L180,204L179,200L180,199L179,196L180,195L181,196L182,195L184,196L186,195L187,197L188,195L192,196L193,194L198,193L199,193L200,194L201,194L201,193L205,198L204,198L204,200L203,200L203,205L201,208L202,208L201,209L203,211L206,211L206,213L209,211L209,210L211,211L213,210L212,214L213,214L212,218L215,219L216,219L216,220L217,221L216,222L218,226L218,227L221,227L223,229L222,229L222,230L221,231L217,232L215,237L213,236L212,237L213,238L212,239L207,240L204,243L202,245L203,246L201,248L202,250L200,253L200,255L196,259L198,261L194,264L196,265L194,268L196,270L195,272L193,272L190,274L188,270L186,267L185,267L184,263L178,259L178,256L175,254L174,250L170,250L167,241L166,240L167,238L169,236L169,235L170,234L169,234L169,232Z"},{"key":"SANT KABIR NAGAR","name":"Sant Kabir Nagar","cx":614.2,"cy":408.5,"area":1467,"d":"M603,384L603,383L608,382L609,380L610,381L612,381L612,380L614,380L615,381L614,378L614,377L614,376L616,376L617,376L616,375L623,374L624,378L626,379L624,379L626,380L625,382L625,383L625,384L626,383L626,384L627,383L628,384L628,385L631,383L632,384L632,385L633,387L630,388L631,390L630,391L631,391L632,390L633,391L631,392L632,394L632,395L631,394L632,396L632,397L626,398L625,396L624,398L624,399L623,401L623,404L621,405L622,408L622,409L623,410L624,408L625,412L624,413L624,414L622,414L622,415L620,414L619,416L620,418L623,418L621,421L624,421L624,423L622,425L622,427L625,428L625,431L626,433L628,435L630,434L631,435L630,436L629,439L627,437L621,439L620,441L621,443L621,445L618,447L613,440L602,436L597,431L596,431L595,430L595,427L596,426L598,427L599,425L602,426L603,423L605,425L604,421L606,419L609,419L608,417L610,416L608,412L606,411L606,410L604,410L605,407L601,408L601,403L598,403L596,401L595,402L595,401L597,400L597,398L600,398L598,395L599,395L600,394L597,394L599,391L601,391L601,392L604,393L605,393L605,392L604,392L603,391L604,388L602,387L603,385L603,384Z"},{"key":"SHAHJAHANPUR","name":"Shahjahanpur","cx":312.1,"cy":283.9,"area":3949,"d":"M282,277L284,275L283,274L285,273L287,274L287,272L289,273L291,270L293,271L296,271L296,268L295,268L297,267L296,267L294,264L296,263L296,261L298,260L297,258L299,257L300,256L300,255L302,253L301,252L302,254L305,255L303,257L303,258L305,258L304,259L306,259L310,262L312,261L312,260L314,258L313,257L313,256L313,254L315,254L316,256L315,257L318,258L318,260L321,261L320,262L321,263L320,264L321,265L319,264L319,267L321,267L322,266L323,266L326,268L327,268L328,262L327,260L327,259L328,258L327,256L327,249L326,246L328,240L329,240L330,239L333,240L335,242L336,240L337,240L338,244L339,242L341,243L343,242L343,245L343,246L345,244L346,244L346,245L349,244L350,245L350,247L354,246L354,245L353,244L354,243L352,241L356,241L356,244L359,242L359,244L363,244L358,249L358,254L357,257L358,258L357,262L354,262L353,261L351,264L352,268L353,269L351,272L350,272L346,276L344,275L342,278L341,279L340,282L338,283L338,286L336,286L336,285L334,285L333,287L332,287L332,289L334,293L334,294L334,295L332,296L334,298L333,299L334,304L334,305L336,305L334,306L332,306L329,308L326,307L325,307L324,309L320,309L321,310L320,311L317,311L318,314L316,314L316,316L311,315L307,309L306,309L304,309L303,313L301,314L301,315L300,316L299,317L299,318L300,319L301,319L301,323L302,323L302,325L301,326L304,328L303,330L304,331L303,334L302,335L305,337L304,337L304,338L302,337L301,334L300,335L301,332L298,332L296,331L297,327L298,327L296,325L297,324L295,324L297,320L296,320L296,318L294,317L292,319L290,319L292,322L290,321L287,322L286,321L285,322L284,321L281,322L279,321L280,320L279,318L277,317L276,317L275,318L271,316L270,317L268,316L267,316L268,315L268,314L267,312L267,309L265,308L266,307L269,307L267,305L268,300L269,300L270,298L272,298L273,295L274,297L275,295L277,296L278,295L280,295L278,292L278,291L277,291L278,287L280,286L280,284L280,285L279,282L278,283L279,280L280,279L282,279L282,277Z"},{"key":"SHAMLI","name":"Shamli","cx":72.7,"cy":119.8,"area":1174,"d":"M60,100L65,101L67,99L72,103L73,101L74,102L78,105L80,104L83,104L85,103L87,104L87,102L89,102L90,103L92,103L92,106L92,107L93,109L91,112L92,112L92,113L91,113L91,116L90,116L89,118L90,119L88,123L89,125L90,125L87,128L86,132L84,134L82,134L81,136L78,138L75,136L75,140L73,141L73,142L72,142L72,144L72,145L71,145L70,143L65,144L61,141L61,138L60,137L58,136L58,135L58,134L61,132L59,130L60,127L58,125L58,122L55,118L56,115L58,114L54,111L56,110L56,106L58,105L59,104L59,101L60,100Z"},{"key":"SHRAWASTI","name":"Shrawasti","cx":508.3,"cy":308.6,"area":1768,"d":"M516,339L516,334L513,332L509,332L508,330L505,330L505,327L503,328L502,331L498,329L497,331L495,332L494,331L496,329L495,328L496,327L495,325L492,324L490,326L487,324L489,323L488,321L490,318L485,317L487,316L487,312L489,311L489,308L486,307L487,305L484,303L485,301L484,301L484,299L485,298L484,297L480,296L480,294L483,291L487,293L487,292L488,293L488,290L490,291L491,290L490,288L491,287L491,286L493,284L499,289L502,290L506,294L510,294L510,292L514,287L517,286L524,287L529,293L531,294L532,293L537,295L536,300L534,301L533,301L529,307L530,307L530,310L526,314L527,315L525,318L522,320L520,323L519,323L521,325L520,326L523,326L521,327L522,330L522,332L523,332L522,337L524,338L524,340L525,340L524,342L523,341L522,341L517,341L516,339Z"},{"key":"SIDDHARTHNAGAR","name":"Siddharthnagar","cx":599.7,"cy":356.2,"area":2634,"d":"M626,373L624,373L623,373L623,374L616,375L617,376L616,376L614,376L614,377L614,378L615,381L614,380L612,380L612,381L610,381L609,380L608,382L603,383L603,384L603,385L602,383L601,383L600,383L599,381L596,383L595,381L592,380L592,376L589,373L585,374L585,373L580,373L579,372L577,374L573,374L570,376L570,375L570,374L569,373L566,371L565,372L565,371L564,369L564,367L562,368L563,369L560,369L559,367L559,365L562,363L566,366L571,365L569,363L570,363L570,362L569,362L566,362L566,360L564,360L567,358L566,358L565,358L566,356L566,355L565,355L564,355L565,353L566,353L563,353L564,351L566,352L566,351L565,351L564,351L563,351L562,351L564,349L564,347L566,346L569,346L572,340L574,342L575,340L577,342L577,341L579,341L580,342L580,341L580,342L581,341L583,342L583,341L584,342L584,340L585,341L585,342L586,341L589,342L589,341L588,338L585,335L586,334L586,333L587,331L605,332L607,335L615,337L629,337L632,340L637,344L637,346L639,349L638,349L637,350L637,351L635,353L635,355L632,357L633,359L631,361L627,361L628,368L627,369L626,367L623,368L624,370L625,372L626,373Z"},{"key":"SITAPUR","name":"Sitapur","cx":409.2,"cy":330,"area":5239,"d":"M358,313L359,312L361,310L364,310L368,306L371,305L371,303L373,305L373,303L375,303L378,299L380,300L380,303L381,303L382,305L383,305L386,305L389,296L391,298L392,297L399,300L399,299L401,299L401,298L402,299L403,298L407,301L408,300L409,297L410,297L413,295L414,296L416,295L417,294L417,292L418,292L419,289L420,289L421,289L420,290L421,291L424,292L423,293L422,297L429,299L430,297L431,298L433,301L434,301L436,299L437,302L440,302L445,304L444,305L441,305L441,308L444,309L446,307L447,309L449,311L448,311L447,312L447,313L449,313L450,313L451,314L452,318L449,318L448,321L448,322L450,325L452,325L452,328L454,329L453,332L454,333L454,336L456,339L459,343L459,344L461,345L462,345L462,346L462,348L462,349L460,349L461,350L459,351L460,352L459,352L459,353L458,354L459,355L459,356L457,357L455,358L455,356L453,355L453,353L452,353L453,351L451,349L451,347L450,350L447,349L447,351L445,350L444,352L446,352L445,353L446,356L445,357L444,356L443,358L443,360L440,359L439,356L437,357L434,356L432,357L431,360L429,362L428,362L428,361L426,361L423,361L420,359L420,362L419,361L417,364L416,363L417,368L414,369L413,371L410,371L407,374L406,372L405,373L405,371L406,370L406,368L405,367L404,364L403,363L401,363L399,361L396,360L394,362L391,361L389,359L390,357L388,358L387,356L385,357L384,355L382,355L383,354L381,356L376,358L378,356L376,352L376,350L375,350L374,348L372,349L373,348L372,347L373,347L373,346L372,345L371,342L369,341L369,340L367,339L366,337L367,336L364,334L362,334L361,331L360,329L358,323L359,321L358,321L357,318L358,317L358,313Z"},{"key":"SONBHADRA","name":"Sonbhadra","cx":616.5,"cy":659,"area":6139,"d":"M617,601L619,606L619,607L619,609L620,613L622,615L624,614L623,615L621,616L620,620L625,622L627,625L628,626L629,626L633,625L636,625L636,624L637,625L638,624L639,626L640,626L640,624L643,621L642,620L642,619L643,621L648,620L649,620L652,621L655,625L658,624L657,628L659,628L660,630L661,631L659,633L662,634L661,636L663,636L662,637L661,639L662,642L661,644L658,645L659,647L649,650L648,655L649,656L650,656L650,660L653,660L655,664L652,667L650,666L648,669L648,671L650,672L650,674L647,678L648,681L645,689L643,691L643,692L642,692L642,691L638,697L638,700L634,701L634,703L633,704L631,711L627,712L625,715L620,716L618,716L616,715L607,716L605,714L601,712L596,707L594,707L594,706L593,702L588,701L588,700L590,697L590,694L585,694L584,692L580,689L582,686L583,688L586,688L588,685L587,679L589,677L589,675L590,670L590,669L590,663L589,662L586,663L585,662L585,659L587,657L586,657L586,652L587,650L585,648L585,646L586,646L585,644L587,644L588,643L593,641L593,639L590,639L591,637L590,634L584,635L583,634L584,631L581,629L568,634L567,633L567,631L569,629L568,627L568,626L568,625L569,624L569,617L571,616L572,615L574,616L575,617L577,616L576,619L579,620L583,617L584,615L586,616L588,616L593,612L603,614L604,613L603,613L604,612L605,612L605,613L607,614L607,612L610,610L610,607L612,607L613,605L616,603L616,601L617,601Z"},{"key":"SULTANPUR","name":"Sultanpur","cx":538.5,"cy":464.9,"area":2224,"d":"M512,437L515,436L518,438L518,440L519,438L520,439L521,439L522,441L523,440L526,440L529,442L529,441L530,441L529,443L532,443L531,444L535,446L535,447L536,447L538,447L540,449L541,449L542,448L544,449L546,448L547,449L547,450L548,450L553,450L553,451L553,452L555,453L555,456L557,457L555,459L556,460L557,460L558,458L560,460L562,461L562,460L563,461L566,460L568,461L569,460L572,462L572,463L574,463L577,465L578,464L579,465L580,463L580,464L581,463L582,464L581,466L582,468L582,473L583,474L581,475L580,473L579,473L577,474L579,472L576,472L574,469L574,471L572,471L571,475L570,475L571,476L571,477L567,475L565,476L563,475L562,477L559,477L558,480L562,483L561,484L561,486L565,486L566,487L565,489L566,490L565,491L565,492L564,493L562,491L558,490L555,489L554,488L554,487L553,487L551,490L550,490L549,490L550,489L547,487L547,486L543,486L540,485L537,488L536,489L535,486L532,485L529,485L527,483L527,482L527,483L523,485L522,485L522,484L524,481L522,479L522,475L520,474L519,472L516,471L514,467L513,468L512,467L510,467L509,465L508,463L506,462L505,461L503,461L502,457L499,455L500,455L502,455L504,454L506,449L511,450L512,446L511,444L512,444L513,443L510,442L510,444L509,443L509,441L510,442L512,441L512,440L510,438L512,437Z"},{"key":"UNNAO","name":"Unnao","cx":381.6,"cy":426,"area":4130,"d":"M333,393L337,389L339,389L338,387L339,387L340,385L342,386L343,387L346,385L346,389L349,388L350,388L351,388L351,385L352,383L353,383L353,382L355,382L358,382L357,385L360,386L361,388L361,390L363,393L366,392L368,396L370,394L369,391L371,390L371,389L372,387L375,386L376,386L379,384L380,385L381,383L383,385L385,386L385,389L383,389L382,391L384,393L385,391L386,391L387,394L389,395L388,398L393,399L397,406L399,407L398,411L394,410L395,412L395,414L397,416L394,418L396,418L396,420L398,421L400,418L401,418L401,420L403,420L404,422L408,420L412,424L411,425L413,425L413,427L414,428L414,427L415,428L416,428L417,430L418,430L417,430L421,432L420,432L421,432L423,434L424,435L423,436L424,437L423,437L423,438L423,440L422,441L422,439L421,441L424,445L424,446L426,447L425,447L426,449L426,450L428,451L423,453L423,457L418,458L418,454L417,453L416,454L415,453L413,454L413,453L410,453L410,451L408,451L407,454L408,455L411,456L411,458L412,459L411,462L409,465L406,466L406,469L401,468L401,469L402,470L401,471L400,471L398,472L394,474L393,475L395,478L392,478L392,480L390,477L391,475L387,475L387,474L385,472L386,468L385,467L385,466L384,466L383,465L383,464L380,457L378,453L373,448L369,446L366,443L364,440L365,439L364,437L358,433L357,432L356,428L354,422L352,418L344,415L342,412L340,408L340,403L342,402L342,400L336,396L333,393Z"},{"key":"VARANASI","name":"Varanasi","cx":603.5,"cy":555.3,"area":1362,"d":"M583,555L582,552L585,551L584,549L584,548L587,547L584,545L586,543L585,540L587,539L591,540L592,538L595,538L596,538L596,536L598,537L599,535L600,536L605,536L606,540L607,541L610,538L613,538L612,538L614,535L614,536L616,539L617,538L618,538L619,540L618,540L620,544L621,543L622,544L623,544L621,542L621,541L624,543L627,543L626,541L628,541L627,544L627,545L624,548L623,549L624,549L625,550L629,552L627,560L625,562L617,562L614,563L613,564L612,565L615,566L615,568L617,569L618,570L617,570L614,571L613,574L612,575L606,574L603,576L602,574L600,575L599,575L599,579L597,579L594,576L593,578L592,578L593,576L591,575L594,575L593,573L594,572L594,571L594,570L595,570L591,570L592,572L591,572L591,570L591,569L591,568L590,568L589,568L588,571L587,570L585,570L585,569L582,569L581,570L580,570L580,569L581,567L582,567L584,562L582,561L582,559L583,558L584,558L584,556L583,555Z"}];
+
+    const UP_MAP_BY_KEY = Object.fromEntries(UP_MAP_DISTRICTS.map(d => [d.key, d]));
+
+    const UP_DISTRICT_ALIASES = {
+      "KANSHIRAM NAGAR(KASGANJ": "KASGANJ",
+      "KANSHIRAM NAGAR KASGANJ": "KASGANJ",
+      "KANSHIRAM NAGAR": "KASGANJ",
+      "KASHIRAM NAGAR": "KASGANJ",
+      "HAMIRPUR (U.P.)": "HAMIRPUR",
+      "HAMIRPUR UP": "HAMIRPUR",
+      "LAKHIMPUR KHERI": "KHERI",
+      "LAKHIMPUR": "KHERI",
+      "ALLAHABAD": "PRAYAGRAJ",
+      "AYODHYA": "FAIZABAD",
+      "SANT RAVIDAS NAGAR": "BHADOHI",
+      "SR NAGAR": "BHADOHI",
+      "S R NAGAR": "BHADOHI",
+      "JYOTIBA PHULE NAGAR": "AMROHA",
+      "JP NAGAR": "AMROHA",
+      "J P NAGAR": "AMROHA",
+      "MAHAMAYA NAGAR": "HATHRAS",
+      "BARABANKI": "BARA BANKI",
+      "RAEBAREILI": "RAE BARELI",
+      "RAIBARELI": "RAE BARELI",
+      "GB NAGAR": "GAUTAM BUDDHA NAGAR",
+      "G B NAGAR": "GAUTAM BUDDHA NAGAR",
+      "NOIDA": "GAUTAM BUDDHA NAGAR",
+      "GAUTAM BUDH NAGAR": "GAUTAM BUDDHA NAGAR",
+      "SIDDHARTH NAGAR": "SIDDHARTHNAGAR",
+      "MAHARAJGANJ": "MAHRAJGANJ",
+      "SHRAVASTI": "SHRAWASTI",
+      "SRAVASTI": "SHRAWASTI",
+      "KUSHI NAGAR": "KUSHINAGAR",
+      "BADAUN": "BUDAUN",
+      "BAGPAT": "BAGHPAT",
+      "BULANDSHAHAR": "BULANDSHAHR",
+      "KANPUR": "KANPUR NAGAR",
+      "CHHATRAPATI SHAHUJI MAHARAJ NAGAR": "AMETHI",
+      "CSM NAGAR": "AMETHI",
+      "PANCHSHEEL NAGAR": "HAPUR",
+      "PRABUDDHA NAGAR": "SHAMLI",
+      "BHIM NAGAR": "SAMBHAL",
+      "SANT KABIRNAGAR": "SANT KABIR NAGAR",
+      "SK NAGAR": "SANT KABIR NAGAR",
+      "SHAHJAHANPUR": "SHAHJAHANPUR"
+    };
+
+    function normalizeUpDistrict(raw) {
+      const cleaned = String(raw || "").trim().toUpperCase().replace(/\s+/g, " ");
+      if (!cleaned) return "";
+      if (UP_MAP_BY_KEY[cleaned]) return cleaned;
+      if (UP_DISTRICT_ALIASES[cleaned]) return UP_DISTRICT_ALIASES[cleaned];
+      const stripped = cleaned.replace(/\(U\.?P\.?\)/g, "").replace(/[().,]/g, " ").replace(/\s+/g, " ").trim();
+      if (UP_MAP_BY_KEY[stripped]) return stripped;
+      if (UP_DISTRICT_ALIASES[stripped]) return UP_DISTRICT_ALIASES[stripped];
+      return cleaned;
+    }
 
     function initDashboard() {
       if (window.__dashboardInitialized) return;
@@ -1961,7 +2604,10 @@
           minimizeEnlargedChart();
         }
       });
-      window.addEventListener("resize", () => closeMultiSelect());
+      window.addEventListener("resize", () => {
+        closeMultiSelect();
+        syncRecordsTableStickyOffset();
+      });
 
       document.getElementById("btnAllVendors").addEventListener("click", () => {
         pageStates.page1.oemOnlyMode = false;
@@ -1974,6 +2620,15 @@
         document.getElementById("btnOemVendors").classList.add("btn-active");
         document.getElementById("btnAllVendors").classList.remove("btn-active");
         updateCharts();
+      });
+
+      document.querySelectorAll("#upMapModeTabs .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const mode = btn.getAttribute("data-map-mode") || "open";
+          pageStates.page1.mapMode = mode;
+          document.querySelectorAll("#upMapModeTabs .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+          renderUpChoroplethMap(pageStates.page1.records);
+        });
       });
 
       document.querySelectorAll("#quickStatusTabs .seg-btn").forEach(btn => {
@@ -2325,6 +2980,8 @@
       updateShellStats();
       if (pageId === "page1") {
         setTimeout(() => { Object.values(charts).forEach(c => { if (c && c.resize) c.resize(); }); }, 50);
+      } else if (pageId === "page3") {
+        requestAnimationFrame(syncRecordsTableStickyOffset);
       }
       const scroller = document.getElementById("mainScrollArea");
       if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
@@ -2509,10 +3166,21 @@
       });
     }
 
+    function syncRecordsTableStickyOffset() {
+      const wrap = document.getElementById("tableWrapper");
+      const headerRow = document.querySelector("#tableHead tr.tbl-header-row");
+      if (!wrap || !headerRow) return;
+      const h = headerRow.getBoundingClientRect().height;
+      if (h > 0) wrap.style.setProperty("--tbl-head-row-h", `${h}px`);
+    }
+
     function buildTableHeader() {
       const thead = document.getElementById("tableHead");
       thead.innerHTML = "";
       const trHead = document.createElement("tr");
+      trHead.className = "tbl-header-row";
+      const trFilter = document.createElement("tr");
+      trFilter.className = "tbl-filter-row";
       const p3 = pageStates.page3;
 
       TABLE_DISPLAY_COLS.forEach(col => {
@@ -2527,7 +3195,9 @@
           applyPage3Filters();
         });
         th.appendChild(titleDiv);
+        trHead.appendChild(th);
 
+        const thFilter = document.createElement("th");
         if (col.filterType === "select") {
           if (!p3.tableFilters[col.key] || !(p3.tableFilters[col.key] instanceof Set)) {
             p3.tableFilters[col.key] = new Set();
@@ -2541,23 +3211,27 @@
             e.stopPropagation();
             openMultiSelect(btn, col.key, p3.tableSelectCounts[col.key] || {}, p3.tableFilters[col.key], "All", applyPage3Filters);
           });
-          th.appendChild(btn);
-        } else {
+          thFilter.appendChild(btn);
+        } else if (col.filterType === "text") {
           const inp = document.createElement("input");
-          inp.type = "text";
+          inp.type = "search";
           inp.className = "col-filter-input";
           inp.id = `tblFilter_${col.key}`;
-          inp.placeholder = "Filter...";
+          inp.placeholder = col.placeholder || "Filter...";
           inp.addEventListener("input", (e) => {
             p3.tableFilters[col.key] = e.target.value.toLowerCase().trim();
             applyPage3Filters();
           });
-          th.appendChild(inp);
+          thFilter.appendChild(inp);
+        } else {
+          thFilter.innerHTML = `<span class="tbl-no-filter" aria-hidden="true">—</span>`;
         }
-        trHead.appendChild(th);
+        trFilter.appendChild(thFilter);
       });
 
       thead.appendChild(trHead);
+      thead.appendChild(trFilter);
+      requestAnimationFrame(syncRecordsTableStickyOffset);
     }
 
     function populateTableSelectFilters(sourceRecords = rawRecords) {
@@ -2593,7 +3267,7 @@
           p3.tableFilters[col.key] = new Set();
           const btn = document.getElementById(`tblFilter_${col.key}`);
           if (btn) updateMultiSelectTrigger(btn, p3.tableFilters[col.key], "All");
-        } else {
+        } else if (col.filterType === "text") {
           p3.tableFilters[col.key] = "";
           const el = document.getElementById(`tblFilter_${col.key}`);
           if (el) el.value = "";
@@ -2727,6 +3401,7 @@
 
       p3.records = basePool.filter(r => {
         for (const col of TABLE_DISPLAY_COLS) {
+          if (col.filterType === "none") continue;
           const fVal = p3.tableFilters[col.key];
           if (!fVal) continue;
           const cellVal = String(r[col.key] || "");
@@ -2760,6 +3435,7 @@
     }
 
     function resetPage1Filters() {
+      pageStates.page1.selectedMapDistrict = null;
       Object.values(pageStates.page1.selections).forEach(s => s.clear());
       ["searchInput", "caseStateFilter", "dateFrom", "dateTo"]
         .forEach(id => { document.getElementById(id).value = ""; });
@@ -2899,6 +3575,7 @@
     function getChartColors() {
       const styles = getComputedStyle(document.documentElement);
       return {
+        text: styles.getPropertyValue("--text").trim() || "#0f172a",
         grid: styles.getPropertyValue("--chart-grid").trim() || "rgba(148,163,184,0.2)",
         tick: styles.getPropertyValue("--chart-tick").trim() || "#64748b"
       };
@@ -3037,46 +3714,8 @@
         }
       });
 
-      // 3. District Volumes (Top 15 with Open vs Closed)
-      const distStats = {};
-      records.forEach(r => {
-        if (!distStats[r.district]) distStats[r.district] = { open: 0, closed: 0, total: 0 };
-        distStats[r.district].total++;
-        if (r.caseState === "Closed") distStats[r.district].closed++;
-        else distStats[r.district].open++;
-      });
-      const sortedDistricts = Object.entries(distStats).sort((a, b) => b[1].total - a[1].total).slice(0, 15);
-      const distLabels = sortedDistricts.map(x => x[0]);
-
-      if (charts.district) charts.district.destroy();
-      charts.district = new Chart(document.getElementById("districtChart"), {
-        type: "bar",
-        data: {
-          labels: distLabels,
-          datasets: [
-            { label: "Open", data: sortedDistricts.map(x => x[1].open), backgroundColor: "#f59e0b", borderRadius: 4 },
-            { label: "Closed", data: sortedDistricts.map(x => x[1].closed), backgroundColor: "#06b6d4", borderRadius: 4 }
-          ]
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 750, easing: "easeOutQuart" },
-          scales: {
-            x: { stacked: true, beginAtZero: true, grid: { color: themeColors.grid } },
-            y: { stacked: true, grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 } } }
-          },
-          onClick: (_, elements) => {
-            if (elements.length > 0) {
-              const label = distLabels[elements[0].index];
-              if (p1.selections.district.has(label)) p1.selections.district.delete(label);
-              else p1.selections.district.add(label);
-              applyPage1Filters();
-            }
-          }
-        }
-      });
+      // 3. Interactive UP 75-District Choropleth Map & Spotlight
+      renderUpChoroplethMap(records);
 
       // 4. Final Remark Breakdown (Col AF)
       const remarkCounts = {};
@@ -3085,6 +3724,7 @@
       });
       const sortedRemarks = Object.entries(remarkCounts).sort((a, b) => b[1] - a[1]);
       const remarkLabels = sortedRemarks.map(x => x[0]);
+      const remarkColors = ["#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#2563eb", "#06b6d4", "#ec4899", "#64748b"];
 
       if (charts.remark) charts.remark.destroy();
       charts.remark = new Chart(document.getElementById("remarkChart"), {
@@ -3095,7 +3735,7 @@
             data: sortedRemarks.map(x => x[1]),
             borderWidth: 2,
             borderColor: "transparent",
-            backgroundColor: ["#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#2563eb", "#06b6d4", "#ec4899", "#64748b"]
+            backgroundColor: remarkColors
           }]
         },
         options: {
@@ -3103,7 +3743,7 @@
           responsive: true,
           maintainAspectRatio: false,
           animation: { duration: 750, easing: "easeOutQuart" },
-          plugins: { legend: { position: "right" } },
+          plugins: { legend: { position: "bottom" } },
           onClick: (_, elements) => {
             if (elements.length > 0) {
               const label = remarkLabels[elements[0].index];
@@ -3114,6 +3754,434 @@
           }
         }
       });
+
+      renderRemarkBreakdownList(sortedRemarks, remarkColors, records.length, p1);
+    }
+
+    function renderRemarkBreakdownList(sortedRemarks, palette, totalCount, p1) {
+      const container = document.getElementById("remarkBreakdownList");
+      if (!container) return;
+      container.innerHTML = "";
+      if (!sortedRemarks.length) {
+        container.innerHTML = `<div style="padding:18px; color:var(--muted); font-size:0.84rem;">No remarks match the current filter.</div>`;
+        return;
+      }
+      sortedRemarks.forEach(([label, count], idx) => {
+        const pct = totalCount > 0 ? Math.round((count / totalCount) * 100) : 0;
+        const color = palette[idx % palette.length];
+        const isActive = p1.selections.finalRemark.has(label);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "remark-stat-btn" + (isActive ? " active" : "");
+        btn.innerHTML = `
+          <div class="remark-stat-top">
+            <span style="display:flex;align-items:center;gap:7px;min-width:0;">
+              <span class="remark-dot" style="background:${color};"></span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(label)}</span>
+            </span>
+            <span class="mono" style="font-size:0.78rem;">${count} (${pct}%)</span>
+          </div>
+          <div class="remark-bar-track">
+            <div class="remark-bar-fill" style="width:${pct}%;background:${color};"></div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          if (p1.selections.finalRemark.has(label)) p1.selections.finalRemark.delete(label);
+          else p1.selections.finalRemark.add(label);
+          applyPage1Filters();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function getUpMapColorStops(mode, maxOpen) {
+      if (mode === "rate") {
+        return [
+          { label: "90–100%", color: "#10b981" },
+          { label: "75–89%", color: "#2dd4bf" },
+          { label: "60–74%", color: "#fbbf24" },
+          { label: "40–59%", color: "#f97316" },
+          { label: "0–39%", color: "#ef4444" }
+        ];
+      }
+      if (maxOpen <= 10) {
+        const t1 = Math.max(1, Math.ceil(maxOpen * 0.25));
+        const t2 = Math.max(t1 + 1, Math.ceil(maxOpen * 0.55));
+        const t3 = Math.max(t2 + 1, Math.ceil(maxOpen * 0.8));
+        return [
+          { label: "0 Open (Resolved)", color: "#10b981" },
+          { label: `1–${t1}`, color: "#fde68a" },
+          { label: `${t1 + 1}–${t2}`, color: "#fbbf24" },
+          { label: `${t2 + 1}–${t3}`, color: "#f97316" },
+          { label: `${t3 + 1}+`, color: "#dc2626" }
+        ];
+      }
+      return [
+        { label: "0 Open (Resolved)", color: "#10b981" },
+        { label: "1–3", color: "#fde68a" },
+        { label: "4–10", color: "#fbbf24" },
+        { label: "11–20", color: "#f97316" },
+        { label: "21+", color: "#dc2626" }
+      ];
+    }
+
+    function getUpMapFillColor(stat, mode, maxOpen) {
+      if (!stat || stat.total === 0) return null;
+      if (mode === "rate") {
+        const rate = Math.round((stat.closed / stat.total) * 100);
+        if (rate >= 90) return "#10b981";
+        if (rate >= 75) return "#2dd4bf";
+        if (rate >= 60) return "#fbbf24";
+        if (rate >= 40) return "#f97316";
+        return "#ef4444";
+      }
+      if (stat.open === 0) return "#10b981";
+      if (maxOpen <= 10) {
+        const ratio = stat.open / Math.max(maxOpen, 1);
+        if (ratio <= 0.25) return "#fde68a";
+        if (ratio <= 0.55) return "#fbbf24";
+        if (ratio <= 0.8) return "#f97316";
+        return "#dc2626";
+      }
+      if (stat.open <= 3) return "#fde68a";
+      if (stat.open <= 10) return "#fbbf24";
+      if (stat.open <= 20) return "#f97316";
+      return "#dc2626";
+    }
+
+    function buildUpMapLegend(mode, maxOpen) {
+      const legend = document.getElementById("upMapLegend");
+      if (!legend) return;
+      const stops = getUpMapColorStops(mode, maxOpen);
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const zeroColor = isDark ? "#1e293b" : "#e2e8f0";
+      const modeTitle = mode === "rate" ? "Resolution Rate:" : "Open Complaints:";
+
+      legend.innerHTML = `
+        <div class="up-legend-items">
+          <span style="font-weight:700; color:var(--text);">${modeTitle}</span>
+          <span class="up-legend-item"><span class="up-legend-swatch" style="background:${zeroColor};"></span>0 Records</span>
+          ${stops.map(s => `<span class="up-legend-item"><span class="up-legend-swatch" style="background:${s.color};"></span>${s.label}</span>`).join("")}
+        </div>
+        <span style="font-size:0.71rem;">All 75 UP Districts</span>
+      `;
+    }
+
+    function moveUpMapTooltip(evt) {
+      const stage = document.getElementById("upMapStage");
+      const tip = document.getElementById("upMapTooltip");
+      if (!stage || !tip || !tip.classList.contains("show")) return;
+      const rect = stage.getBoundingClientRect();
+      const tipW = tip.offsetWidth || 245;
+      const tipH = tip.offsetHeight || 150;
+      let left = evt.clientX - rect.left + 14;
+      let top = evt.clientY - rect.top - tipH / 2;
+      if (left + tipW > rect.width - 10) left = evt.clientX - rect.left - tipW - 14;
+      if (left < 8) left = 8;
+      if (top < 8) top = 8;
+      if (top + tipH > rect.height - 10) top = rect.height - tipH - 10;
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    }
+
+    function showUpMapTooltip(evt, distMeta, stat) {
+      const tip = document.getElementById("upMapTooltip");
+      if (!tip) return;
+      if (!stat || stat.total === 0) {
+        tip.innerHTML = `
+          <div class="up-tt-head">
+            <span class="up-tt-title">${escapeHtml(distMeta.name)}</span>
+            <span class="badge badge-default">0 Cases</span>
+          </div>
+          <div style="color:var(--muted); font-size:0.76rem;">No complaints recorded in the current filter view.</div>
+        `;
+      } else {
+        const openPct = Math.round((stat.open / stat.total) * 100);
+        const closedPct = 100 - openPct;
+        const topPending = stat.topPendingVendor;
+        const vendorHtml = topPending
+          ? `<div class="up-tt-vendor"><span>Top Pending Vendor</span><strong>${escapeHtml(topPending.name)} (${topPending.open})</strong></div>`
+          : `<div class="up-tt-vendor clean"><span>Pending Vendor</span><strong>All Resolved ✓</strong></div>`;
+
+        tip.innerHTML = `
+          <div class="up-tt-head">
+            <span class="up-tt-title">${escapeHtml(distMeta.name)}</span>
+            <span class="up-tt-total">Total: ${stat.total}</span>
+          </div>
+          <div class="up-tt-bar">
+            <div class="up-tt-bar-open" style="width:${openPct}%"></div>
+            <div class="up-tt-bar-closed" style="width:${closedPct}%"></div>
+          </div>
+          <div class="up-tt-metrics">
+            <div class="up-tt-metric open"><span>Open</span><strong>${stat.open} (${openPct}%)</strong></div>
+            <div class="up-tt-metric closed"><span>Closed / Resolved</span><strong>${stat.closed} (${closedPct}%)</strong></div>
+          </div>
+          ${vendorHtml}
+        `;
+      }
+      tip.classList.add("show");
+      tip.setAttribute("aria-hidden", "false");
+      moveUpMapTooltip(evt);
+    }
+
+    function hideUpMapTooltip() {
+      const tip = document.getElementById("upMapTooltip");
+      if (!tip) return;
+      tip.classList.remove("show");
+      tip.setAttribute("aria-hidden", "true");
+    }
+
+    function renderUpChoroplethMap(records) {
+      const svg = document.getElementById("upDistrictSvg");
+      const activeBadge = document.getElementById("upMapActiveBadge");
+      if (!svg) return;
+
+      const p1 = pageStates.page1;
+      const distMap = {};
+
+      records.forEach(r => {
+        const key = normalizeUpDistrict(r.district);
+        if (!key) return;
+        if (!distMap[key]) {
+          const meta = UP_MAP_BY_KEY[key];
+          distMap[key] = {
+            key,
+            name: meta ? meta.name : (r.district || key),
+            total: 0,
+            open: 0,
+            closed: 0,
+            rawNames: new Set(),
+            vendors: {},
+            topPendingVendor: null
+          };
+        }
+        const entry = distMap[key];
+        entry.total++;
+        if (r.district) entry.rawNames.add(r.district);
+        const vName = r.vendorDetail || r.vendor || "Unspecified";
+        if (!entry.vendors[vName]) entry.vendors[vName] = { total: 0, open: 0, closed: 0 };
+        entry.vendors[vName].total++;
+        if (r.caseState === "Closed") {
+          entry.closed++;
+          entry.vendors[vName].closed++;
+        } else {
+          entry.open++;
+          entry.vendors[vName].open++;
+        }
+      });
+
+      let maxOpen = 0;
+      Object.values(distMap).forEach(entry => {
+        if (entry.open > maxOpen) maxOpen = entry.open;
+        const pendingVendors = Object.entries(entry.vendors)
+          .filter(([, v]) => v.open > 0)
+          .sort((a, b) => b[1].open - a[1].open || b[1].total - a[1].total);
+        entry.topPendingVendor = pendingVendors.length
+          ? { name: pendingVendors[0][0], open: pendingVendors[0][1].open }
+          : null;
+      });
+
+      const activeKeys = Object.keys(distMap).filter(k => UP_MAP_BY_KEY[k]);
+      if (p1.selectedMapDistrict && !distMap[p1.selectedMapDistrict]) {
+        p1.selectedMapDistrict = null;
+      }
+
+      if (activeBadge) {
+        activeBadge.textContent = `${activeKeys.length} / 75 Districts Active`;
+      }
+
+      const sortedByOpen = Object.values(distMap).sort((a, b) => b.open - a.open || b.total - a.total);
+      const top5 = sortedByOpen.slice(0, 5);
+      const topHotspotKey = sortedByOpen[0] && sortedByOpen[0].open > 0 ? sortedByOpen[0].key : null;
+
+      svg.innerHTML = "";
+      const ns = "http://www.w3.org/2000/svg";
+      const gPolygons = document.createElementNS(ns, "g");
+      const gLabels = document.createElementNS(ns, "g");
+      const gBeacon = document.createElementNS(ns, "g");
+
+      const selectedKey = p1.selectedMapDistrict;
+      const topRankSet = new Set(top5.map(d => d.key));
+
+      UP_MAP_DISTRICTS.forEach(meta => {
+        const stat = distMap[meta.key];
+        const isActive = Boolean(stat && stat.total > 0);
+        const isSelected = selectedKey === meta.key;
+
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", meta.d);
+        path.setAttribute("data-district", meta.key);
+
+        let cls = "up-district-path " + (isActive ? "active" : "inactive");
+        if (selectedKey && isActive && !isSelected) cls += " is-dimmed";
+        if (isSelected) cls += " is-selected";
+        path.setAttribute("class", cls);
+
+        const fillColor = getUpMapFillColor(stat, p1.mapMode, maxOpen);
+        if (fillColor) path.style.fill = fillColor;
+
+        path.addEventListener("mouseenter", (e) => showUpMapTooltip(e, meta, stat));
+        path.addEventListener("mousemove", moveUpMapTooltip);
+        path.addEventListener("mouseleave", hideUpMapTooltip);
+        if (isActive) {
+          path.addEventListener("click", () => {
+            p1.selectedMapDistrict = p1.selectedMapDistrict === meta.key ? null : meta.key;
+            renderUpChoroplethMap(pageStates.page1.records);
+          });
+        }
+        gPolygons.appendChild(path);
+
+        if (isSelected || (isActive && (topRankSet.has(meta.key) || (meta.area >= 2400 && stat.total >= 8)))) {
+          const text = document.createElementNS(ns, "text");
+          text.setAttribute("x", meta.cx);
+          text.setAttribute("y", meta.cy);
+          text.setAttribute("class", "up-map-label");
+          text.textContent = meta.name.length > 11 ? meta.name.slice(0, 9) + "…" : meta.name;
+          gLabels.appendChild(text);
+        }
+      });
+
+      const beaconKey = selectedKey || topHotspotKey;
+      if (beaconKey && UP_MAP_BY_KEY[beaconKey]) {
+        const bm = UP_MAP_BY_KEY[beaconKey];
+        const ring = document.createElementNS(ns, "circle");
+        ring.setAttribute("cx", bm.cx);
+        ring.setAttribute("cy", bm.cy - 9);
+        ring.setAttribute("r", "6");
+        ring.setAttribute("class", "up-pulse-ring" + (selectedKey ? " selected-beacon" : ""));
+        const core = document.createElementNS(ns, "circle");
+        core.setAttribute("cx", bm.cx);
+        core.setAttribute("cy", bm.cy - 9);
+        core.setAttribute("r", "3.2");
+        core.setAttribute("class", "up-pulse-core");
+        gBeacon.appendChild(ring);
+        gBeacon.appendChild(core);
+      }
+
+      svg.appendChild(gPolygons);
+      svg.appendChild(gBeacon);
+      svg.appendChild(gLabels);
+
+      buildUpMapLegend(p1.mapMode, maxOpen);
+      buildDistrictSpotlightPanel(distMap, top5);
+    }
+
+    function buildDistrictSpotlightPanel(distMap, top5) {
+      const panel = document.getElementById("districtSpotlightPanel");
+      if (!panel) return;
+      const p1 = pageStates.page1;
+      const selKey = p1.selectedMapDistrict;
+      const stat = selKey ? distMap[selKey] : null;
+
+      if (!stat) {
+        panel.innerHTML = `
+          <div class="up-sp-head">
+            <div>
+              <div class="up-sp-title">Top 5 Districts by Open Cases</div>
+              <div class="up-sp-sub">Click any district on map or below to inspect breakdown</div>
+            </div>
+            <span class="badge badge-open">${top5.length} Hotspots</span>
+          </div>
+          <div class="up-sp-list" id="upTop5List"></div>
+        `;
+        const list = document.getElementById("upTop5List");
+        if (!top5.length) {
+          list.innerHTML = `<div style="padding:22px; text-align:center; color:var(--muted); font-size:0.82rem;">No district complaints in current view.</div>`;
+          return;
+        }
+        top5.forEach((d, idx) => {
+          const openPct = d.total > 0 ? Math.round((d.open / d.total) * 100) : 0;
+          const closedPct = 100 - openPct;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "up-top5-item";
+          btn.innerHTML = `
+            <div class="up-top5-row">
+              <span class="up-top5-name">
+                <span class="up-rank-badge">#${idx + 1}</span>
+                <span>${escapeHtml(d.name)}</span>
+              </span>
+              <span class="badge badge-project">${d.total} total</span>
+            </div>
+            <div class="up-top5-bar">
+              <div class="up-tt-bar-open" style="width:${openPct}%"></div>
+              <div class="up-tt-bar-closed" style="width:${closedPct}%"></div>
+            </div>
+            <div class="up-top5-meta">
+              <span style="color:#d97706;">Open: ${d.open} (${openPct}%)</span>
+              <span style="color:#059669;">Closed: ${d.closed} (${closedPct}%)</span>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            p1.selectedMapDistrict = d.key;
+            renderUpChoroplethMap(p1.records);
+          });
+          list.appendChild(btn);
+        });
+        return;
+      }
+
+      const openPct = stat.total > 0 ? Math.round((stat.open / stat.total) * 100) : 0;
+      const closedPct = 100 - openPct;
+      const rawArr = [...stat.rawNames];
+      const isPageFiltered = rawArr.length > 0 && rawArr.every(rn => p1.selections.district.has(rn));
+      const vendorsSorted = Object.entries(stat.vendors).sort((a, b) => b[1].open - a[1].open || b[1].total - a[1].total);
+
+      panel.innerHTML = `
+        <div class="up-sp-head">
+          <div>
+            <div class="up-sp-title">${escapeHtml(stat.name)} Spotlight</div>
+            <div class="up-sp-sub">${stat.topPendingVendor ? `Top pending: ${escapeHtml(stat.topPendingVendor.name)} (${stat.topPendingVendor.open})` : "No pending complaints"}</div>
+          </div>
+          <div class="up-sp-actions">
+            <button type="button" class="btn btn-sm" id="upMapFilterDashBtn">${isPageFiltered ? "✕ Unfilter Page 1" : "⊕ Filter Page 1"}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="upMapResetBtn">↺ Reset to All UP</button>
+          </div>
+        </div>
+        <div class="up-mini-kpis">
+          <div class="up-mini-kpi"><span>Total Cases</span><strong>${stat.total}</strong></div>
+          <div class="up-mini-kpi"><span>Resolution %</span><strong style="color:#059669;">${closedPct}%</strong></div>
+          <div class="up-mini-kpi"><span>Open Complaints</span><strong style="color:#d97706;">${stat.open} (${openPct}%)</strong></div>
+          <div class="up-mini-kpi"><span>Closed / Resolved</span><strong style="color:#059669;">${stat.closed} (${closedPct}%)</strong></div>
+        </div>
+        <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted);">
+          Vendor-Wise Breakdown (${vendorsSorted.length})
+        </div>
+        <div class="up-vendor-breakdown" id="upDistrictVendorsList"></div>
+      `;
+
+      document.getElementById("upMapResetBtn").addEventListener("click", () => {
+        p1.selectedMapDistrict = null;
+        renderUpChoroplethMap(p1.records);
+      });
+
+      document.getElementById("upMapFilterDashBtn").addEventListener("click", () => {
+        if (isPageFiltered) {
+          rawArr.forEach(rn => p1.selections.district.delete(rn));
+        } else {
+          p1.selections.district = new Set(rawArr);
+        }
+        applyPage1Filters();
+      });
+
+      const vList = document.getElementById("upDistrictVendorsList");
+      vendorsSorted.forEach(([vName, vStat]) => {
+        const vOpenPct = vStat.total > 0 ? Math.round((vStat.open / vStat.total) * 100) : 0;
+        const vClosedPct = 100 - vOpenPct;
+        const item = document.createElement("div");
+        item.className = "up-vendor-item";
+        item.innerHTML = `
+          <div class="up-vendor-top">
+            <span>${escapeHtml(vName)}</span>
+            <span class="up-vendor-counts">O: ${vStat.open} • C: ${vStat.closed} • T: ${vStat.total}</span>
+          </div>
+          <div class="up-top5-bar">
+            <div class="up-tt-bar-open" style="width:${vOpenPct}%"></div>
+            <div class="up-tt-bar-closed" style="width:${vClosedPct}%"></div>
+          </div>
+        `;
+        vList.appendChild(item);
+      });
     }
 
     function drillDownToPage3(criteria) {
@@ -3123,7 +4191,7 @@
       TABLE_DISPLAY_COLS.forEach(col => {
         if (col.filterType === "select") {
           p3.tableFilters[col.key] = new Set();
-        } else {
+        } else if (col.filterType === "text") {
           p3.tableFilters[col.key] = "";
           const el = document.getElementById(`tblFilter_${col.key}`);
           if (el) el.value = "";
